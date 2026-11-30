@@ -237,20 +237,20 @@ TOOLS_DEFINITIONS.extend([
      "inputSchema": {"type": "object", "properties": {"nombre": {"type": "string"}}, "required": ["nombre"]}},
     {
         "name": "agencia_marcas",
-        "description": "Descubre dinámicamente las marcas locales registradas en contexts/brands/ o crea una carpeta aislada desde _plantilla_marca.",
+        "description": "Descubre dinámicamente las marcas locales registradas en contexts/brands/, crea carpetas aisladas, registra fuentes auditadas o genera el bundle aislado para NotebookLM.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "accion": {
                     "type": "string",
-                    "enum": ["listar", "crear"],
+                    "enum": ["listar", "crear", "registrar_fuente", "bundle_notebooklm"],
                     "default": "listar",
                     "description": "Acción a ejecutar sobre contexts/brands/.",
                 },
                 "slug": {
                     "type": "string",
                     "default": "",
-                    "description": "Identificador único en minúsculas de la marca (obligatorio para 'crear').",
+                    "description": "Identificador único en minúsculas de la marca (obligatorio para 'crear', 'registrar_fuente' y 'bundle_notebooklm').",
                 },
                 "nombre": {
                     "type": "string",
@@ -262,6 +262,31 @@ TOOLS_DEFINITIONS.extend([
                     "enum": ["propio", "cliente"],
                     "default": "propio",
                     "description": "Tipo de propiedad de la marca.",
+                },
+                "plataforma": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Plataforma origen de la fuente (obligatorio para 'registrar_fuente').",
+                },
+                "origen": {
+                    "type": "string",
+                    "default": "",
+                    "description": "URL exacta o ruta local de la fuente (obligatorio para 'registrar_fuente').",
+                },
+                "hallazgos": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Métricas o hallazgos clave verificados (obligatorio para 'registrar_fuente').",
+                },
+                "estado": {
+                    "type": "string",
+                    "default": "auditada",
+                    "description": "Estado actual de la fuente (para 'registrar_fuente').",
+                },
+                "pendientes": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Tarea pendiente derivada de la fuente (opcional para 'registrar_fuente').",
                 },
             },
         },
@@ -407,7 +432,7 @@ def ejecutar_herramienta(name: str, args: dict) -> tuple[str, bool]:
                 codigo = cmd_validar(argparse.Namespace())
 
             elif name == "agencia_marcas":
-                from marcas import crear_marca, listar_marcas
+                from marcas import crear_marca, generar_bundle_notebooklm, listar_marcas, registrar_fuente_marca
                 accion = args.get("accion", "listar")
                 if accion == "crear":
                     slug = args.get("slug", "")
@@ -420,6 +445,32 @@ def ejecutar_herramienta(name: str, args: dict) -> tuple[str, bool]:
                         raiz_agencia=RAIZ,
                     )
                     print(json.dumps({"creada": slug, "ruta": str(ruta)}, ensure_ascii=False, indent=2))
+                elif accion == "registrar_fuente":
+                    slug = args.get("slug", "")
+                    if not slug.strip():
+                        raise ValueError("El argumento slug es obligatorio para registrar una fuente.")
+                    plataforma = args.get("plataforma", "")
+                    origen = args.get("origen", "")
+                    hallazgos = args.get("hallazgos", "")
+                    if not plataforma.strip() or not origen.strip() or not hallazgos.strip():
+                        raise ValueError("Los argumentos plataforma, origen y hallazgos son obligatorios para registrar_fuente.")
+                    ruta = registrar_fuente_marca(
+                        slug=slug,
+                        plataforma=plataforma,
+                        origen=origen,
+                        hallazgos=hallazgos,
+                        estado=args.get("estado", "auditada"),
+                        pendientes=args.get("pendientes", ""),
+                        tipo=args.get("tipo", "propio"),
+                        raiz_agencia=RAIZ,
+                    )
+                    print(json.dumps({"registrada": slug, "ruta": str(ruta)}, ensure_ascii=False, indent=2))
+                elif accion == "bundle_notebooklm":
+                    slug = args.get("slug", "")
+                    if not slug.strip():
+                        raise ValueError("El argumento slug es obligatorio para generar el bundle de NotebookLM.")
+                    ruta = generar_bundle_notebooklm(slug=slug, raiz_agencia=RAIZ)
+                    print(json.dumps({"bundle": slug, "ruta": str(ruta)}, ensure_ascii=False, indent=2))
                 else:
                     print(json.dumps({"marcas": listar_marcas(RAIZ, RAIZ.parent)}, ensure_ascii=False, indent=2))
 
