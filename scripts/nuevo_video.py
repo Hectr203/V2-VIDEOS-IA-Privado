@@ -12,6 +12,7 @@ Uso:
 import argparse
 import datetime
 import json
+import math
 import os
 import re
 import shutil
@@ -141,6 +142,7 @@ def generar_storyboard_2d(titulo: str, canal: str) -> dict:
 def generar_render_mjs(slug: str, estudio: str) -> str:
     return f"""import {{createRequire}} from 'node:module';
 import {{fileURLToPath}} from 'node:url';
+import {{execFileSync}} from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
@@ -231,6 +233,12 @@ if (isThumbnailOnly) {{
   }});
   console.log('✅ Video final completado en:', videoPath);
 
+  const masterPath = path.resolve(studio, '../scripts/masterizar_audio_video.py');
+  if (fsSync.existsSync(masterPath)) {{
+    console.log('🔊 Ejecutando masterización EBU R128 y QA de audio...');
+    execFileSync('python3', [masterPath, '--video', videoPath, '--reporte', path.join(rendersDir, 'qa_audio.json')], {{stdio: 'inherit'}});
+  }}
+
   // Renderizar miniatura automáticamente al completar el video
   const thumbComp = await selectComposition({{serveUrl, id: 'Thumbnail', chromiumOptions}});
   const thumbPath = path.join(rendersDir, 'thumbnail.png');
@@ -249,7 +257,14 @@ if (isThumbnailOnly) {{
 
 def generar_main_3d_tsx(titulo: str) -> str:
     return """import React from 'react';
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
+import {
+  AbsoluteFill,
+  Audio,
+  Sequence,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from 'remotion';
 import {
   AmbientEnvironment3D,
   CommercialPodium3D,
@@ -257,11 +272,125 @@ import {
   StudioStage3D,
   getDynamicAtmosphere3D,
 } from 'shared-art-3d';
+import timelineData from './timeline.json';
+
+type TimelineWord = {
+  word: string;
+  start: number;
+  end: number;
+};
+
+type TimelineScene = {
+  scene_id?: string;
+  id?: string;
+  beat?: string;
+  dialogue?: string;
+  start: number;
+  frames: number;
+  words?: TimelineWord[];
+  audio?: string | null;
+};
+
+type TimelineDoc = {
+  title?: string;
+  fps?: number;
+  durationInFrames?: number;
+  bgm?: string | null;
+  scenes?: TimelineScene[];
+};
+
+const timeline = timelineData as TimelineDoc;
+
+const KineticSubtitles3D: React.FC<{
+  words: TimelineWord[];
+  width: number;
+  height: number;
+}> = ({ words, width, height }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  if (!words || words.length === 0) return null;
+
+  const time = f / fps;
+  let activeIdx = words.findIndex((w) => time >= w.start && time < w.end);
+  if (activeIdx < 0) {
+    const nextIdx = words.findIndex((w) => w.start > time);
+    activeIdx = nextIdx < 0 ? words.length - 1 : Math.max(0, nextIdx - 1);
+  }
+
+  const groupSize = 4;
+  const groupIdx = Math.floor(activeIdx / groupSize);
+  const slice = words.slice(groupIdx * groupSize, (groupIdx + 1) * groupSize);
+  const isVertical = height >= width;
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top: isVertical ? '14%' : '10%',
+        left: '8%',
+        right: '8%',
+        display: 'flex',
+        justifyContent: 'center',
+        flexWrap: 'wrap',
+        gap: '12px',
+        pointerEvents: 'none',
+        textAlign: 'center',
+        zIndex: 20,
+      }}
+    >
+      {slice.map((item, idx) => {
+        const globalIdx = groupIdx * groupSize + idx;
+        const isCurrent = globalIdx === activeIdx;
+        return (
+          <span
+            key={`${item.word}-${globalIdx}`}
+            style={{
+              fontFamily: 'system-ui, -apple-system, sans-serif',
+              fontSize: isVertical ? 48 : 44,
+              fontWeight: isCurrent ? 900 : 600,
+              color: isCurrent ? '#fbbf24' : 'rgba(241, 245, 249, 0.78)',
+              textShadow: isCurrent
+                ? '0 4px 24px rgba(251, 191, 36, 0.4), 0 4px 12px rgba(0, 0, 0, 0.9)'
+                : '0 3px 12px rgba(0, 0, 0, 0.85)',
+              transform: isCurrent ? 'scale(1.06)' : 'scale(1)',
+              letterSpacing: '-0.02em',
+              display: 'inline-block',
+            }}
+          >
+            {item.word}
+          </span>
+        );
+      })}
+    </div>
+  );
+};
 
 export const MainContent: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const atmo = getDynamicAtmosphere3D('science', 'hook');
+  const scenes: TimelineScene[] = timeline.scenes || [];
+
+  const activeScene = scenes.find(
+    (sc) => frame >= sc.start && frame < sc.start + sc.frames,
+  );
+  const localFrame = activeScene ? frame - activeScene.start : frame;
+  const activeWords = activeScene?.words || [];
+  const isSpeaking =
+    activeWords.length > 0
+      ? activeWords.some((w) => {
+          const sec = localFrame / fps;
+          return sec >= w.start && sec <= w.end;
+        })
+      : frame >= 45;
+
+  const bgmVolume = (gf: number): number => {
+    const sc = scenes.find((s) => gf >= s.start && gf < s.start + s.frames);
+    if (!sc || !sc.words || sc.words.length === 0) return 0.34;
+    const sec = (gf - sc.start) / fps;
+    const speaking = sc.words.some((w) => sec >= w.start && sec <= w.end);
+    return speaking ? 0.20 : 0.34;
+  };
 
   return (
     <AbsoluteFill style={{ backgroundColor: atmo.bgBottomColor }}>
@@ -286,10 +415,25 @@ export const MainContent: React.FC = () => {
           f={frame}
           position={[0, -0.85, 0]}
           scale={0.74}
-          pose={frame < 45 ? 'idle' : 'talk'}
+          pose={isSpeaking ? 'talk' : 'idle'}
           mood="curious"
         />
       </StudioStage3D>
+
+      {scenes.map((sc, idx) => (
+        <Sequence
+          key={sc.scene_id || sc.id || `scene-${idx}`}
+          from={sc.start}
+          durationInFrames={Math.max(1, sc.frames)}
+        >
+          {sc.audio ? <Audio src={staticFile(sc.audio)} volume={0.96} /> : null}
+          <KineticSubtitles3D words={sc.words || []} width={width} height={height} />
+        </Sequence>
+      ))}
+
+      {timeline.bgm ? (
+        <Audio src={staticFile(timeline.bgm)} volume={bgmVolume} />
+      ) : null}
     </AbsoluteFill>
   );
 };
@@ -373,14 +517,20 @@ def generar_index_3d_ts(slug: str, formato: str = "vertical") -> str:
 import {{ registerRoot, Composition }} from 'remotion';
 import {{ MainContent }} from './Main';
 import {{ ThumbnailContent }} from './Thumbnail';
+import timelineData from './timeline.json';
 
 export const Root: React.FC = () => {{
+  const durationInFrames = Math.max(
+    90,
+    Number((timelineData as {{durationInFrames?: number}}).durationInFrames || 450),
+  );
+
   return (
     <>
       <Composition
         id="Main"
         component={{MainContent}}
-        durationInFrames={{450}}
+        durationInFrames={{durationInFrames}}
         fps={{30}}
         width={{{width}}}
         height={{{height}}}
@@ -406,18 +556,138 @@ def generar_main_2d_tsx(titulo: str, canal: str) -> str:
     canal_label = json.dumps(canal.replace("-", " ").strip().upper() or "DATO CLAVE", ensure_ascii=False)
     return f"""// 2D Main Composition para {safe_title}
 import React from 'react';
-import {{ AbsoluteFill, useCurrentFrame, useVideoConfig }} from 'remotion';
+import {{
+  AbsoluteFill,
+  Audio,
+  Sequence,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+}} from 'remotion';
 import {{
   DynamicCameraRig2D,
   RadialSunburstBackdrop,
   StoryStateHUD,
   PersonajeEditorialModular,
   KiwiProgressBar,
+  mouthOpenness,
 }} from 'shared-art';
+import timelineData from './timeline.json';
+
+type TimelineWord = {{
+  word: string;
+  start: number;
+  end: number;
+}};
+
+type TimelineScene = {{
+  scene_id?: string;
+  id?: string;
+  beat?: string;
+  dialogue?: string;
+  start: number;
+  frames: number;
+  words?: TimelineWord[];
+  audio?: string | null;
+}};
+
+type TimelineDoc = {{
+  title?: string;
+  fps?: number;
+  durationInFrames?: number;
+  bgm?: string | null;
+  scenes?: TimelineScene[];
+}};
+
+const timeline = timelineData as TimelineDoc;
+
+const KineticSubtitles2D: React.FC<{{
+  words: TimelineWord[];
+  width: number;
+  height: number;
+}}> = ({{ words, width, height }}) => {{
+  const f = useCurrentFrame();
+  const {{ fps }} = useVideoConfig();
+  if (!words || words.length === 0) return null;
+
+  const time = f / fps;
+  let activeIdx = words.findIndex((w) => time >= w.start && time < w.end);
+  if (activeIdx < 0) {{
+    const nextIdx = words.findIndex((w) => w.start > time);
+    activeIdx = nextIdx < 0 ? words.length - 1 : Math.max(0, nextIdx - 1);
+  }}
+
+  const groupSize = 4;
+  const groupIdx = Math.floor(activeIdx / groupSize);
+  const slice = words.slice(groupIdx * groupSize, (groupIdx + 1) * groupSize);
+  const isVertical = height >= width;
+
+  return (
+    <div
+      style={{{{
+        position: 'absolute',
+        bottom: isVertical ? '14%' : '10%',
+        left: '7%',
+        right: '7%',
+        display: 'flex',
+        justifyContent: 'center',
+        flexWrap: 'wrap',
+        gap: '12px',
+        pointerEvents: 'none',
+        textAlign: 'center',
+        zIndex: 30,
+      }}}}
+    >
+      {{slice.map((item, idx) => {{
+        const globalIdx = groupIdx * groupSize + idx;
+        const isCurrent = globalIdx === activeIdx;
+        return (
+          <span
+            key={{`${{item.word}}-${{globalIdx}}`}}
+            style={{{{
+              fontFamily: 'system-ui, -apple-system, sans-serif',
+              fontSize: isVertical ? 50 : 46,
+              fontWeight: 900,
+              color: isCurrent ? '#facc15' : '#ffffff',
+              backgroundColor: isCurrent ? 'rgba(11, 13, 16, 0.86)' : 'rgba(11, 13, 16, 0.56)',
+              padding: '6px 14px',
+              borderRadius: 12,
+              border: isCurrent ? '3px solid #0b0d10' : '2px solid rgba(11, 13, 16, 0.7)',
+              textShadow: '0 3px 8px rgba(0, 0, 0, 0.75)',
+              transform: isCurrent ? 'scale(1.07)' : 'scale(1)',
+              display: 'inline-block',
+            }}}}
+          >
+            {{item.word}}
+          </span>
+        );
+      }})}}
+    </div>
+  );
+}};
 
 export const MainContent: React.FC = () => {{
   const frame = useCurrentFrame();
   const {{ fps, width, height, durationInFrames }} = useVideoConfig();
+  const scenes: TimelineScene[] = timeline.scenes || [];
+
+  const activeScene = scenes.find(
+    (sc) => frame >= sc.start && frame < sc.start + sc.frames,
+  );
+  const localFrame = activeScene ? frame - activeScene.start : frame;
+  const activeWords = activeScene?.words || [];
+  const mouthOpen =
+    activeWords.length > 0
+      ? mouthOpenness(localFrame, fps, activeWords)
+      : Math.abs(Math.sin(frame * 0.32)) * 0.75;
+
+  const bgmVolume = (gf: number): number => {{
+    const sc = scenes.find((s) => gf >= s.start && gf < s.start + s.frames);
+    if (!sc || !sc.words || sc.words.length === 0) return 0.34;
+    const sec = (gf - sc.start) / fps;
+    const speaking = sc.words.some((w) => sec >= w.start && sec <= w.end);
+    return speaking ? 0.20 : 0.34;
+  }};
 
   return (
     <AbsoluteFill style={{{{ backgroundColor: '#0c4a6e' }}}}>
@@ -457,7 +727,7 @@ export const MainContent: React.FC = () => {{
             frame={{frame}}
             pose={{frame < 45 ? 'celebrando' : 'explicando'}}
             mood="feliz"
-            mouthOpen={{Math.abs(Math.sin(frame * 0.32)) * 0.75}}
+            mouthOpen={{mouthOpen}}
           />
         </svg>
       </DynamicCameraRig2D>
@@ -468,6 +738,21 @@ export const MainContent: React.FC = () => {{
         width={{width}}
         height={{height}}
       />
+
+      {{scenes.map((sc, idx) => (
+        <Sequence
+          key={{sc.scene_id || sc.id || `scene-${{idx}}`}}
+          from={{sc.start}}
+          durationInFrames={{Math.max(1, sc.frames)}}
+        >
+          {{sc.audio ? <Audio src={{staticFile(sc.audio)}} volume={{0.96}} /> : null}}
+          <KineticSubtitles2D words={{sc.words || []}} width={{width}} height={{height}} />
+        </Sequence>
+      ))}}
+
+      {{timeline.bgm ? (
+        <Audio src={{staticFile(timeline.bgm)}} volume={{bgmVolume}} />
+      ) : null}}
     </AbsoluteFill>
   );
 }};
@@ -507,31 +792,799 @@ export const ThumbnailContent: React.FC = () => {{
 """
 
 
-def generar_prepare_py(slug: str) -> str:
-    return f"""#!/usr/bin/env python3
-\"\"\"
-Generador de audio y preparación de assets para {slug}.
-\"\"\"
+def generar_prepare_py(slug: str, estudio: str = "2d") -> str:
+    template = r'''#!/usr/bin/env python3
+"""
+Motor autónomo de voz, timeline y música para __SLUG__ (estudio __ESTUDIO__).
+
+Soporta:
+  - ElevenLabs vía backend/services/elevenlabs_gateway.py (con caché SHA-256 y failover a Edge-TTS)
+  - Edge-TTS con WordBoundary (con fallback limpio a síntesis offline)
+  - Audio externo / NotebookLM (--audio-externo <ruta>) segmentado por escena
+  - Modo offline determinista (--sin-red) con wave/ffmpeg
+  - Curación musical anti-repetición (buscar_audio.py) o pad procedural en score.wav
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import glob
+import hashlib
 import json
+import math
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import wave
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+STUDIO = HERE.parents[3] if len(HERE.parents) > 3 else HERE.parent
 STORYBOARD = HERE / "storyboard.json"
 ASSETS = HERE / "assets"
-ASSETS.mkdir(parents=True, exist_ok=True)
+PUBLIC = HERE / "public"
+SOURCE = HERE / "src"
+CACHE_DIR = HERE / "audio_cache"
+FPS = 30
+SLUG = __SLUG_JSON__
+ESTUDIO = __ESTUDIO_JSON__
 
-def main():
-    print("🎙️ Preparando assets y audio para {slug}...")
-    if STORYBOARD.exists():
-        with open(STORYBOARD, encoding="utf-8") as f:
-            data = json.load(f)
-            print(f"  Título: {{data.get('title')}}")
-            print(f"  Escenas: {{len(data.get('scenes', []))}}")
-    print("✅ Assets listos en assets/")
+for _d in (ASSETS, PUBLIC, SOURCE, CACHE_DIR):
+    _d.mkdir(parents=True, exist_ok=True)
+
+
+def has_ffmpeg() -> bool:
+    return shutil.which("ffmpeg") is not None
+
+
+def has_ffprobe() -> bool:
+    return shutil.which("ffprobe") is not None
+
+
+def get_duration(path: Path) -> float:
+    if has_ffprobe():
+        try:
+            out = subprocess.check_output(
+                [
+                    "ffprobe",
+                    "-v",
+                    "error",
+                    "-show_entries",
+                    "format=duration",
+                    "-of",
+                    "csv=p=0",
+                    str(path),
+                ],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+            if out:
+                return max(0.0, float(out))
+        except Exception:
+            pass
+    if path.suffix.lower() == ".wav" and path.is_file():
+        try:
+            with wave.open(str(path), "rb") as w:
+                fr = w.getframerate() or 24000
+                return w.getnframes() / float(fr)
+        except Exception:
+            pass
+    return 0.0
+
+
+def proportional_words(text: str, total_dur: float) -> list[dict]:
+    tokens = [t for t in (text or "").split() if t.strip()]
+    if not tokens or total_dur <= 0:
+        return []
+    weights = [max(1, len(t)) for t in tokens]
+    total_w = float(sum(weights))
+    cursor = 0.0
+    words: list[dict] = []
+    for tok, w in zip(tokens, weights):
+        dur_w = total_dur * (w / total_w)
+        start = round(cursor, 3)
+        end = round(min(total_dur, cursor + dur_w), 3)
+        if end <= start:
+            end = round(start + 0.05, 3)
+        words.append({"word": tok, "start": start, "end": end})
+        cursor += dur_w
+    return words
+
+
+def _write_synthetic_speech_wav(wav_path: Path, duration_sec: float, sr: int = 24000) -> None:
+    total_samples = max(1, int(math.ceil(duration_sec * sr)))
+    fade_samples = min(int(0.03 * sr), total_samples // 4)
+    buf = bytearray()
+    for i in range(total_samples):
+        t = i / sr
+        env = 0.28 + 0.22 * math.sin(2.0 * math.pi * 3.5 * t)
+        if fade_samples > 0:
+            if i < fade_samples:
+                env *= i / fade_samples
+            elif i > total_samples - fade_samples:
+                env *= (total_samples - i) / fade_samples
+        sample = env * (
+            0.55 * math.sin(2.0 * math.pi * 185.0 * t)
+            + 0.30 * math.sin(2.0 * math.pi * 370.0 * t)
+        )
+        pcm = max(-32767, min(32767, int(sample * 32767)))
+        buf.extend(struct.pack("<h", pcm))
+
+    with wave.open(str(wav_path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(bytes(buf))
+
+
+def synthesize_offline(scene_id: str, text: str) -> dict:
+    tokens = [t for t in (text or "").split() if t.strip()]
+    target_dur = max(2.5, (len(tokens) / 2.6) if tokens else 2.5)
+
+    if has_ffmpeg():
+        target_mp3 = PUBLIC / f"{scene_id}.mp3"
+        tmp_wav = PUBLIC / f"{scene_id}.tmp_offline.wav"
+        _write_synthetic_speech_wav(tmp_wav, target_dur, sr=24000)
+        try:
+            subprocess.run(
+                [
+                    "ffmpeg",
+                    "-y",
+                    "-i",
+                    str(tmp_wav),
+                    "-acodec",
+                    "libmp3lame",
+                    "-ar",
+                    "44100",
+                    "-ac",
+                    "2",
+                    "-b:a",
+                    "192k",
+                    str(target_mp3),
+                ],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=True,
+            )
+            actual_dur = get_duration(target_mp3) or target_dur
+            audio_name = target_mp3.name
+        finally:
+            tmp_wav.unlink(missing_ok=True)
+    else:
+        target_wav = PUBLIC / f"{scene_id}.wav"
+        _write_synthetic_speech_wav(target_wav, target_dur, sr=24000)
+        actual_dur = get_duration(target_wav) or target_dur
+        audio_name = target_wav.name
+
+    words = proportional_words(text, actual_dur)
+    return {
+        "duration": round(actual_dur, 3),
+        "words": words,
+        "audio": audio_name,
+        "provider": "offline",
+    }
+
+
+def _alignment_to_words(alignment: dict, text: str, duration: float) -> list[dict]:
+    chars = alignment.get("characters") or []
+    starts = alignment.get("character_start_times_seconds") or []
+    ends = alignment.get("character_end_times_seconds") or []
+    words: list[dict] = []
+    cur_w: list[str] = []
+    w_start: float | None = None
+    prev_e = 0.0
+    for ch, s, e in zip(chars, starts, ends):
+        if str(ch).isspace():
+            if cur_w:
+                words.append(
+                    {
+                        "word": "".join(cur_w),
+                        "start": round(float(w_start or 0.0), 3),
+                        "end": round(float(prev_e), 3),
+                    }
+                )
+                cur_w, w_start = [], None
+        else:
+            if w_start is None:
+                w_start = float(s)
+            cur_w.append(str(ch))
+            prev_e = float(e)
+    if cur_w:
+        words.append(
+            {
+                "word": "".join(cur_w),
+                "start": round(float(w_start or 0.0), 3),
+                "end": round(float(prev_e), 3),
+            }
+        )
+    if not words and duration > 0:
+        return proportional_words(text, duration)
+    return words
+
+
+def synthesize_elevenlabs(scene_id: str, text: str, voice_cfg: dict) -> dict | None:
+    backend_dir = str(STUDIO / "backend")
+    if backend_dir not in sys.path:
+        sys.path.insert(0, backend_dir)
+    try:
+        from services.elevenlabs_gateway import get_elevenlabs_gateway
+    except Exception as exc:
+        print(f"⚠️ No se pudo importar elevenlabs_gateway ({exc}); fallback a edge-tts.")
+        return None
+
+    gw = get_elevenlabs_gateway()
+    if not gw.has_keys():
+        print("⚠️ Sin claves de ElevenLabs configuradas; fallback a edge-tts.")
+        return None
+
+    voice_id = str(voice_cfg.get("voice_id") or gw.default_voice_id)
+    model_id = str(voice_cfg.get("model_id") or gw.default_model)
+    rate = str(voice_cfg.get("rate") or "+10%")
+    key = hashlib.sha256(
+        json.dumps([text, "elevenlabs", voice_id, model_id, rate], sort_keys=True).encode("utf-8")
+    ).hexdigest()
+
+    target = PUBLIC / f"{scene_id}.mp3"
+    cache_file = CACHE_DIR / f"{scene_id}.json"
+    if target.exists() and cache_file.exists():
+        try:
+            cached = json.loads(cache_file.read_text(encoding="utf-8"))
+            if cached.get("key") == key and target.stat().st_size > 1000:
+                cached["audio"] = target.name
+                return cached
+        except Exception:
+            pass
+
+    partial = target.with_suffix(".partial.mp3")
+    try:
+        res = gw.synthesize_with_failover(text, voice_id, model_id)
+        partial.write_bytes(res["audio_bytes"])
+        seconds = get_duration(partial)
+        if seconds <= 0:
+            raise RuntimeError("Audio ElevenLabs con duración 0")
+        words = _alignment_to_words(res.get("alignment") or {}, text, seconds)
+        partial.replace(target)
+        data = {
+            "key": key,
+            "duration": round(seconds, 3),
+            "words": words,
+            "audio": target.name,
+            "provider": "elevenlabs",
+            "account_used": res.get("account_used"),
+        }
+        cache_file.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        return data
+    except Exception as exc:
+        partial.unlink(missing_ok=True)
+        print(f"⚠️ ElevenLabs falló en '{scene_id}' ({exc}); fallback a edge-tts.")
+        return None
+
+
+def _import_edge_tts():
+    try:
+        import edge_tts  # type: ignore
+        return edge_tts
+    except ImportError:
+        for site_dir in glob.glob(str(STUDIO / "backend/.venv/lib/python*/site-packages")):
+            if site_dir not in sys.path:
+                sys.path.insert(0, site_dir)
+        try:
+            import edge_tts  # type: ignore
+            return edge_tts
+        except ImportError:
+            return None
+
+
+async def _run_edge_tts_stream(edge_tts_mod, text: str, voice: str, rate: str, out_path: Path) -> list[dict]:
+    words: list[dict] = []
+    tts = edge_tts_mod.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+    with out_path.open("wb") as stream:
+        async for chunk in tts.stream():
+            ctype = chunk.get("type")
+            if ctype == "audio" and chunk.get("data"):
+                stream.write(chunk["data"])
+            elif ctype == "WordBoundary":
+                ctext = (chunk.get("text") or "").strip()
+                coffset = float(chunk.get("offset") or 0.0)
+                cduration = float(chunk.get("duration") or 0.0)
+                if ctext:
+                    words.append(
+                        {
+                            "word": ctext,
+                            "start": round(coffset / 1e7, 3),
+                            "end": round((coffset + cduration) / 1e7, 3),
+                        }
+                    )
+    return words
+
+
+def synthesize_edge_tts(scene_id: str, text: str, voice_cfg: dict) -> dict:
+    edge_tts_mod = _import_edge_tts()
+    if edge_tts_mod is None:
+        print(f"⚠️ edge_tts no está disponible para '{scene_id}'; usando síntesis offline.")
+        return synthesize_offline(scene_id, text)
+
+    raw_voice = str(voice_cfg.get("voice") or voice_cfg.get("voice_id") or "")
+    base_voice = raw_voice if raw_voice.startswith("es-") else "es-ES-AlvaroNeural"
+    rate = str(voice_cfg.get("rate") or "+10%")
+    key = hashlib.sha256(
+        json.dumps([text, "edge-tts", base_voice, rate], sort_keys=True).encode("utf-8")
+    ).hexdigest()
+
+    target = PUBLIC / f"{scene_id}.mp3"
+    cache_file = CACHE_DIR / f"{scene_id}.json"
+    if target.exists() and cache_file.exists():
+        try:
+            cached = json.loads(cache_file.read_text(encoding="utf-8"))
+            if cached.get("key") == key and target.stat().st_size > 1000:
+                cached["audio"] = target.name
+                return cached
+        except Exception:
+            pass
+
+    partial = target.with_suffix(".partial.mp3")
+    try:
+        words = asyncio.run(_run_edge_tts_stream(edge_tts_mod, text, base_voice, rate, partial))
+        seconds = get_duration(partial)
+        if seconds <= 0 or not partial.exists() or partial.stat().st_size == 0:
+            raise RuntimeError("Audio Edge-TTS vacío o sin duración")
+        if not words:
+            words = proportional_words(text, seconds)
+        partial.replace(target)
+        data = {
+            "key": key,
+            "duration": round(seconds, 3),
+            "words": words,
+            "audio": target.name,
+            "provider": "edge-tts",
+        }
+        cache_file.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        return data
+    except Exception as exc:
+        partial.unlink(missing_ok=True)
+        print(f"⚠️ Edge-TTS falló en '{scene_id}' ({exc}); usando síntesis offline.")
+        return synthesize_offline(scene_id, text)
+
+
+def _try_whisper_words(audio_path: Path) -> list[dict] | None:
+    if not shutil.which("whisper"):
+        return None
+    try:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            subprocess.run(
+                [
+                    "whisper",
+                    str(audio_path),
+                    "--model",
+                    "base",
+                    "--language",
+                    "es",
+                    "--word_timestamps",
+                    "True",
+                    "--output_format",
+                    "json",
+                    "--output_dir",
+                    tmpdir,
+                ],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=True,
+                timeout=120,
+            )
+            json_out = Path(tmpdir) / f"{audio_path.stem}.json"
+            if not json_out.is_file():
+                return None
+            payload = json.loads(json_out.read_text(encoding="utf-8"))
+            words: list[dict] = []
+            for seg in payload.get("segments", []):
+                for w in seg.get("words", []):
+                    tok = str(w.get("word") or "").strip()
+                    if tok:
+                        words.append(
+                            {
+                                "word": tok,
+                                "start": round(float(w.get("start", 0.0)), 3),
+                                "end": round(float(w.get("end", 0.0)), 3),
+                            }
+                        )
+            return words or None
+    except Exception:
+        return None
+
+
+def _allocate_external_durations(dialogues: list[str], total_dur: float) -> list[float]:
+    n = len(dialogues)
+    if n == 0:
+        return []
+    weights = [max(1, len(d.strip())) for d in dialogues]
+    total_w = float(sum(weights))
+    if total_dur >= n * 2.5:
+        durs = [total_dur * (w / total_w) for w in weights]
+        fixed = [False] * n
+        while True:
+            changed = False
+            for i, d in enumerate(durs):
+                if not fixed[i] and d < 2.5:
+                    durs[i] = 2.5
+                    fixed[i] = True
+                    changed = True
+            if not changed:
+                break
+            rem_dur = max(0.0, total_dur - sum(d for i, d in enumerate(durs) if fixed[i]))
+            rem_w = float(sum(w for i, w in enumerate(weights) if not fixed[i]))
+            if rem_w > 0:
+                for i in range(n):
+                    if not fixed[i]:
+                        durs[i] = rem_dur * (weights[i] / rem_w)
+        return durs
+    return [total_dur * (w / total_w) for w in weights]
+
+
+def process_external_audio(external_path: Path, scenes: list[dict]) -> list[dict]:
+    if not external_path.is_file():
+        raise FileNotFoundError(f"Audio externo no encontrado: {external_path}")
+    if not has_ffmpeg():
+        raise RuntimeError("ffmpeg es obligatorio para procesar --audio-externo")
+
+    master_mp3 = PUBLIC / "notebooklm_master.mp3"
+    norm_cmd = [
+        "ffmpeg",
+        "-y",
+        "-i",
+        str(external_path),
+        "-vn",
+        "-acodec",
+        "libmp3lame",
+        "-ar",
+        "44100",
+        "-ac",
+        "2",
+        "-b:a",
+        "192k",
+        "-af",
+        "loudnorm=I=-16:TP=-1.5:LRA=11",
+        str(master_mp3),
+    ]
+    proc = subprocess.run(norm_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if proc.returncode != 0 or not master_mp3.exists():
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-i",
+                str(external_path),
+                "-vn",
+                "-acodec",
+                "libmp3lame",
+                "-ar",
+                "44100",
+                "-ac",
+                "2",
+                "-b:a",
+                "192k",
+                str(master_mp3),
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=True,
+        )
+
+    total_dur = get_duration(master_mp3)
+    if total_dur <= 0:
+        raise RuntimeError(f"Duración inválida en audio maestro: {master_mp3}")
+
+    dialogues = [str(sc.get("dialogue") or sc.get("text") or "") for sc in scenes]
+    slice_durs = _allocate_external_durations(dialogues, total_dur)
+
+    results: list[dict] = []
+    offset = 0.0
+    for idx, (sc, dialogue, slice_dur) in enumerate(zip(scenes, dialogues, slice_durs)):
+        scene_id = str(sc.get("scene_id") or sc.get("id") or f"scene_{idx:02d}")
+        scene_mp3 = PUBLIC / f"{scene_id}.mp3"
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-ss",
+                f"{offset:.3f}",
+                "-t",
+                f"{max(0.1, slice_dur):.3f}",
+                "-i",
+                str(master_mp3),
+                "-acodec",
+                "libmp3lame",
+                "-ar",
+                "44100",
+                "-ac",
+                "2",
+                "-b:a",
+                "192k",
+                str(scene_mp3),
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=True,
+        )
+        actual_dur = get_duration(scene_mp3) or slice_dur
+        words = _try_whisper_words(scene_mp3) or proportional_words(dialogue, actual_dur)
+        results.append(
+            {
+                "duration": round(actual_dur, 3),
+                "words": words,
+                "audio": scene_mp3.name,
+                "provider": "external",
+            }
+        )
+        offset += slice_dur
+    return results
+
+
+def _generate_procedural_pad(out_wav: Path, total_seconds: float, sr: int = 32000) -> None:
+    dur = max(2.5, total_seconds)
+    count = int(math.ceil(dur * sr))
+    fade_samples = min(int(0.5 * sr), count // 4)
+    buf = bytearray()
+    for i in range(count):
+        t = i / sr
+        env = 1.0
+        if fade_samples > 0:
+            if i < fade_samples:
+                env = i / fade_samples
+            elif i > count - fade_samples:
+                env = (count - i) / fade_samples
+        val = env * (
+            0.018 * math.sin(2.0 * math.pi * 110.0 * t)
+            + 0.012 * math.sin(2.0 * math.pi * 164.81 * t)
+            + 0.008 * math.sin(2.0 * math.pi * 220.0 * t)
+        )
+        pcm = max(-32767, min(32767, int(val * 32767)))
+        buf.extend(struct.pack("<hh", pcm, pcm))
+
+    with wave.open(str(out_wav), "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(bytes(buf))
+
+
+def prepare_bgm(titulo: str, dialogues: list[str], total_seconds: float) -> str | None:
+    buscar_script = STUDIO / "scripts" / "buscar_audio.py"
+    historia = f"{titulo}. " + " ".join(d for d in dialogues if d)
+    if buscar_script.is_file():
+        try:
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(buscar_script),
+                    "--historia",
+                    historia,
+                    "--evitar-recientes",
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            if proc.returncode == 0 and proc.stdout.strip():
+                payload = json.loads(proc.stdout)
+                tracks = payload.get("musica_recomendada_fresca") or []
+                if tracks:
+                    rel_file = str(tracks[0].get("file") or "")
+                    if rel_file:
+                        candidates = [
+                            STUDIO / "assets" / rel_file,
+                            STUDIO.parent / "studio-shared" / "assets" / rel_file,
+                        ]
+                        for cand in candidates:
+                            if cand.is_file():
+                                dest = PUBLIC / "score.mp3"
+                                if cand.suffix.lower() == ".mp3" or not has_ffmpeg():
+                                    shutil.copy2(cand, dest)
+                                else:
+                                    subprocess.run(
+                                        [
+                                            "ffmpeg",
+                                            "-y",
+                                            "-i",
+                                            str(cand),
+                                            "-acodec",
+                                            "libmp3lame",
+                                            "-ar",
+                                            "44100",
+                                            "-ac",
+                                            "2",
+                                            "-b:a",
+                                            "192k",
+                                            str(dest),
+                                        ],
+                                        stdout=subprocess.DEVNULL,
+                                        stderr=subprocess.DEVNULL,
+                                        check=True,
+                                    )
+                                return "score.mp3"
+        except Exception as exc:
+            print(f"⚠️ Curador musical falló ({exc}); usando pad procedural.")
+
+    score_wav = PUBLIC / "score.wav"
+    _generate_procedural_pad(score_wav, total_seconds)
+    return "score.wav"
+
+
+def _fmt_srt_time(seconds: float) -> str:
+    ms_total = max(0, int(round(seconds * 1000)))
+    hours = ms_total // 3_600_000
+    minutes = (ms_total % 3_600_000) // 60_000
+    secs = (ms_total % 60_000) // 1_000
+    ms = ms_total % 1_000
+    return f"{hours:02d}:{minutes:02d}:{secs:02d},{ms:03d}"
+
+
+def write_subtitles_srt(scenes_tl: list[dict], srt_path: Path) -> None:
+    blocks: list[str] = []
+    cue_idx = 1
+    for sc in scenes_tl:
+        scene_offset = float(sc.get("start", 0)) / FPS
+        words = sc.get("words") or []
+        if words:
+            chunk_size = 4
+            for i in range(0, len(words), chunk_size):
+                chunk = words[i : i + chunk_size]
+                t_start = scene_offset + float(chunk[0].get("start", 0.0))
+                t_end = scene_offset + float(chunk[-1].get("end", 0.0))
+                if t_end <= t_start:
+                    t_end = t_start + 0.5
+                text_line = " ".join(str(w.get("word", "")).strip() for w in chunk if str(w.get("word", "")).strip())
+                if text_line:
+                    blocks.append(f"{cue_idx}\n{_fmt_srt_time(t_start)} --> {_fmt_srt_time(t_end)}\n{text_line}\n")
+                    cue_idx += 1
+        else:
+            dialogue = str(sc.get("dialogue") or sc.get("text") or "").strip()
+            if dialogue:
+                t_start = scene_offset
+                t_end = scene_offset + max(0.5, float(sc.get("frames", 75)) / FPS)
+                blocks.append(f"{cue_idx}\n{_fmt_srt_time(t_start)} --> {_fmt_srt_time(t_end)}\n{dialogue}\n")
+                cue_idx += 1
+
+    srt_path.write_text("\n".join(blocks), encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=f"Preparar voz, timeline y música para {SLUG} ({ESTUDIO}).")
+    parser.add_argument(
+        "--proveedor",
+        choices=["auto", "elevenlabs", "edge-tts"],
+        default="auto",
+        help="Proveedor de voz TTS (default: auto desde storyboard.json)",
+    )
+    parser.add_argument(
+        "--audio-externo",
+        default=None,
+        help="Ruta a archivo de audio externo (NotebookLM / locución externa)",
+    )
+    parser.add_argument(
+        "--sin-red",
+        action="store_true",
+        help="Generar audio sintético determinista offline sin red",
+    )
+    args = parser.parse_args()
+
+    if not STORYBOARD.is_file():
+        raise FileNotFoundError(f"No existe storyboard.json en {STORYBOARD}")
+
+    storyboard = json.loads(STORYBOARD.read_text(encoding="utf-8"))
+    titulo = str(storyboard.get("title") or SLUG)
+    voice_cfg = storyboard.get("voice") or {}
+    scenes = storyboard.get("scenes") or []
+
+    provider = args.proveedor
+    if provider == "auto":
+        sb_prov = str(voice_cfg.get("provider") or "elevenlabs").strip().lower()
+        provider = sb_prov if sb_prov in ("elevenlabs", "edge-tts") else "elevenlabs"
+
+    print(f"🎙️ Preparando audio y timeline para {SLUG} ({ESTUDIO})...")
+    if args.audio_externo:
+        narrations = process_external_audio(Path(args.audio_externo).expanduser().resolve(), scenes)
+    elif args.sin_red:
+        narrations = [
+            synthesize_offline(
+                str(sc.get("scene_id") or sc.get("id") or f"scene_{idx:02d}"),
+                str(sc.get("dialogue") or sc.get("text") or ""),
+            )
+            for idx, sc in enumerate(scenes)
+        ]
+    else:
+        narrations = []
+        for idx, sc in enumerate(scenes):
+            scene_id = str(sc.get("scene_id") or sc.get("id") or f"scene_{idx:02d}")
+            dialogue = str(sc.get("dialogue") or sc.get("text") or "")
+            nar = None
+            if provider == "elevenlabs":
+                nar = synthesize_elevenlabs(scene_id, dialogue, voice_cfg)
+            if nar is None:
+                nar = synthesize_edge_tts(scene_id, dialogue, voice_cfg)
+            narrations.append(nar)
+
+    timeline_scenes: list[dict] = []
+    current_frame = 0
+    for idx, (sc, nar) in enumerate(zip(scenes, narrations)):
+        scene_id = str(sc.get("scene_id") or sc.get("id") or f"scene_{idx:02d}")
+        dur = float(nar.get("duration") or 0.0)
+        frames = math.ceil(max(2.5, dur + 0.05) * FPS)
+        timeline_scenes.append(
+            {
+                **sc,
+                "scene_id": scene_id,
+                "start": current_frame,
+                "frames": frames,
+                "words": nar.get("words") or [],
+                "audio": nar.get("audio"),
+            }
+        )
+        current_frame += frames
+
+    dialogues = [str(sc.get("dialogue") or sc.get("text") or "") for sc in scenes]
+    bgm_file = prepare_bgm(titulo, dialogues, current_frame / FPS)
+
+    timeline_payload = {
+        "title": titulo,
+        "fps": FPS,
+        "durationInFrames": current_frame,
+        "bgm": bgm_file,
+        "scenes": timeline_scenes,
+    }
+    txt = json.dumps(timeline_payload, ensure_ascii=False, indent=2) + "\n"
+    (HERE / "timeline.json").write_text(txt, encoding="utf-8")
+    (SOURCE / "timeline.json").write_text(txt, encoding="utf-8")
+    write_subtitles_srt(timeline_scenes, HERE / "subtitles.srt")
+
+    print(
+        f"✅ Timeline listo: {len(timeline_scenes)} escenas, {current_frame} frames "
+        f"({current_frame / FPS:.2f}s), bgm={bgm_file}"
+    )
+
 
 if __name__ == "__main__":
     main()
-"""
+'''
+    return (
+        template.replace("__SLUG_JSON__", json.dumps(slug, ensure_ascii=False))
+        .replace("__ESTUDIO_JSON__", json.dumps(estudio, ensure_ascii=False))
+        .replace("__SLUG__", slug)
+        .replace("__ESTUDIO__", estudio)
+    )
+
+
+def generar_timeline_inicial(storyboard_data: dict, titulo: str) -> dict:
+    fps = 30
+    scenes_out = []
+    current_frame = 0
+    for idx, sc in enumerate(storyboard_data.get("scenes", [])):
+        scene_id = sc.get("scene_id") or sc.get("id") or f"scene_{idx:02d}"
+        dialogue = str(sc.get("dialogue") or sc.get("text") or "")
+        est_sec = max(5.0, len(dialogue.split()) / 2.6 + 0.05)
+        frames = math.ceil(est_sec * fps)
+        scenes_out.append(
+            {
+                **sc,
+                "scene_id": scene_id,
+                "start": current_frame,
+                "frames": frames,
+                "words": [],
+                "audio": None,
+            }
+        )
+        current_frame += frames
+
+    return {
+        "title": storyboard_data.get("title", titulo),
+        "fps": fps,
+        "durationInFrames": current_frame,
+        "bgm": None,
+        "scenes": scenes_out,
+    }
 
 
 def crear_nuevo_video(
@@ -583,13 +1636,15 @@ def crear_nuevo_video(
     with open(project_dir / "storyboard.json", "w", encoding="utf-8") as f:
         json.dump(storyboard_data, f, indent=2, ensure_ascii=False)
 
-    # 3. timeline.json
-    with open(project_dir / "timeline.json", "w", encoding="utf-8") as f:
-        json.dump({"words": [], "markers": []}, f, indent=2)
+    # 3. timeline.json y src/timeline.json iniciales válidos
+    initial_timeline = generar_timeline_inicial(storyboard_data, titulo)
+    timeline_txt = json.dumps(initial_timeline, indent=2, ensure_ascii=False) + "\n"
+    (project_dir / "timeline.json").write_text(timeline_txt, encoding="utf-8")
+    (src_dir / "timeline.json").write_text(timeline_txt, encoding="utf-8")
 
     # 4. prepare.py
     with open(project_dir / "prepare.py", "w", encoding="utf-8") as f:
-        f.write(generar_prepare_py(video_slug))
+        f.write(generar_prepare_py(video_slug, estudio))
     os.chmod(project_dir / "prepare.py", 0o755)
 
     # 5. render.mjs

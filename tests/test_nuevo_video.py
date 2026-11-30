@@ -106,6 +106,19 @@ class TestNuevoVideoCLI(unittest.TestCase):
         self.assertEqual(storyboard["thumbnail"]["badge"], "MARCA ACME")
         self.assertNotIn("UN DATO MÁS", json.dumps(storyboard, ensure_ascii=False))
 
+        # Verificar timeline inicial sincronizado y hooks en render/TSX
+        self.assertTrue((ruta_proyecto / "timeline.json").is_file())
+        self.assertTrue((ruta_proyecto / "src" / "timeline.json").is_file())
+        tl = json.loads((ruta_proyecto / "timeline.json").read_text(encoding="utf-8"))
+        self.assertEqual(tl["fps"], 30)
+        self.assertIsNone(tl["bgm"])
+        self.assertGreater(tl["durationInFrames"], 0)
+        self.assertEqual(len(tl["scenes"]), len(storyboard["scenes"]))
+        self.assertIn("timelineData", index_tsx)
+        self.assertIn("staticFile", main_tsx)
+        render_mjs = (ruta_proyecto / "render.mjs").read_text(encoding="utf-8")
+        self.assertIn("masterizar_audio_video.py", render_mjs)
+
 
 if __name__ == "__main__":
     unittest.main()
