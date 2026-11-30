@@ -24,7 +24,28 @@ def previsualizar_proyecto(proyecto_path: Path, frames: list[int] | None = None)
         raise FileNotFoundError(f"No se encontró el directorio del proyecto: {proyecto_path}")
 
     previews_dir = proyecto_path / "previews"
+    renders_dir = proyecto_path / "renders"
     previews_dir.mkdir(parents=True, exist_ok=True)
+    renders_dir.mkdir(parents=True, exist_ok=True)
+
+    es_3d = "video-studio-3d" in str(proyecto_path)
+    studio_dir = WORKSPACE_ROOT / ("video-studio-3d" if es_3d else "video-studio-2d")
+
+    render_mjs = proyecto_path / "render.mjs"
+    if render_mjs.exists():
+        generados: list[Path] = []
+        print("📸 Generando previsualizaciones vía render.mjs (con alias shared-art/shared-art-3d)...")
+        subprocess.run(["node", str(render_mjs), "--thumbnail"], cwd=studio_dir, check=True)
+        subprocess.run(["node", str(render_mjs), "--stills"], cwd=studio_dir, check=True)
+        thumb_render = renders_dir / "thumbnail.png"
+        thumb_preview = previews_dir / "preview_thumbnail.png"
+        if thumb_render.exists():
+            import shutil
+            shutil.copy2(thumb_render, thumb_preview)
+            generados.append(thumb_preview)
+        for p in sorted(previews_dir.glob("preview_beat_*.png")):
+            generados.append(p)
+        return generados
 
     entry_point = proyecto_path / "src" / "index.ts"
     if not entry_point.exists():
@@ -34,8 +55,6 @@ def previsualizar_proyecto(proyecto_path: Path, frames: list[int] | None = None)
         raise FileNotFoundError(f"No se encontró el punto de entrada Remotion en: {entry_point}")
 
     # Determinar si el proyecto pertenece a 2d o 3d para ubicar el binario de remotion
-    es_3d = "video-studio-3d" in str(proyecto_path)
-    studio_dir = WORKSPACE_ROOT / ("video-studio-3d" if es_3d else "video-studio-2d")
     remotion_bin = studio_dir / "remotion" / "node_modules" / ".bin" / "remotion"
 
     if not remotion_bin.exists():
