@@ -44,7 +44,7 @@ Aplicar al pie de la letra la sección **«Cómo deben preguntar las IA»** del 
 
 ## Reglas de producción (Modos 2 y 3)
 
-1. **Voz** (`A3`): ElevenLabs (por defecto modelo `eleven_flash_v2_5`, voz `SOYHLrjzK2X1ezoPC6cr`; listar con `elevenlabs_cli.py modelos` y `voces`), Applio (voz ya entrenada en `Applio/logs/`, por defecto `Morgan_Freeman`) o Edge-TTS. Antes de gastar créditos, `elevenlabs_cli.py estado`.
+1. **Voz** (`A3`): ElevenLabs (modelo `eleven_flash_v2_5`, voz principal Brian `nPczCjzI2devNBz1zQrb`, secundaria Charlie `IKne3meq5aSn9XLyUdCD`; listar con `elevenlabs_cli.py voces --solo-api-free`), Applio (voz ya entrenada en `Applio/logs/`, por defecto `Morgan_Freeman`) o Edge-TTS. Antes de gastar créditos, `elevenlabs_cli.py estado`.
 2. **Honestidad de datos:** tema real ⇒ solo afirmaciones con fuente verificada (2 fuentes en Modo 3) guardadas en `contexts/brands/<marca-activa>/fuentes-<slug>.md` (y registradas en `registro_fuentes_y_estado.md`); tema inventado ⇒ declarado como ficción en `editorialNotes`.
 3. **Guion:** auditar con `evaluar_guion.py` hasta VERDE (`>= 80/100`). En Modo 2 el usuario aprueba; en Modo 3 se autoaprueba tras VERDE (máx. 3 ciclos de reescritura). Guardar el paquete dentro del proyecto o en `contexts/brands/<marca-activa>/preproduccion-<slug>.md`.
 4. **IP-Safe:** personajes, objetos y activos 100 % originales; jamás reutilizar personajes con copyright. *El Chavo*, *Don Ramón*/*Doraemon* y *los ojos* (2D) y *los anillos* (3D) son solo referencia técnica y estética.

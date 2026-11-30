@@ -18,7 +18,7 @@ Proveer a la agencia y a sus agentes de Remotion una librería local de 61 compo
   - Se busque una base probada con `spring()` e `interpolate()` deterministas para adaptarla al estilo visual del proyecto (`ui-ux-pro-max`, `impeccable`, `emilkowalski-skills`).
 - **No usar como reemplazo de:**
   - Personajes vectoriales 2D articulados con cinemática inversa (usar `animacion-2d-remotion` y `character-animation-engine`).
-  - La identidad de marca oficial de un canal cuando el proyecto exija su tarjeta o cierre canónico (por ejemplo, `BrandUnDatoMasCard` en `video-studio/assets/brand-private/BrandCard.tsx`).
+  - La identidad de marca oficial de un canal cuando el proyecto exija su tarjeta o cierre canónico (`ConditionalBrandOutro2D` / `ConditionalBrandOutro3D` parametrizado con `Agencia_Principal/contexts/brands/<marca>/identidad_visual.md`).
 
 ## Entradas y requisitos
 - Proyecto Remotion 4.x + React + TypeScript (como los generados en `video-studio/projects/<slug>/`).

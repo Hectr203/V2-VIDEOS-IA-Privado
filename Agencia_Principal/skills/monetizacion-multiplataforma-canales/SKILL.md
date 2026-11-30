@@ -6,7 +6,7 @@ description: Use when auditing all four active channels (YouTube, Instagram, Fac
 # Auditoría y Monetización Multiplataforma de Canales (`monetizacion-multiplataforma-canales`)
 
 ## Objetivo y alcance
-Estandarizar la auditoría integral, el plan de crecimiento y la arquitectura de monetización sobre el ecosistema completo de **4 plataformas activas**: **YouTube**, **Instagram**, **Facebook** y **TikTok**, asegurando coherencia absoluta con el historial de `studio-shared/mis-ideas` y trazando el puente desde ingresos orgánicos hacia producción de comerciales.
+Estandarizar la auditoría integral, el plan de crecimiento y la arquitectura de monetización multimarca sobre el ecosistema completo de **4 plataformas activas**: **YouTube**, **Instagram**, **Facebook** y **TikTok**, asegurando coherencia absoluta con el historial de `Agencia_Principal/contexts/brands/<marca>/auditorias/` y trazando el puente desde ingresos orgánicos hacia producción de comerciales.
 
 - **Alcance:** Diagnóstico de los 4 canales, matriz de monetización/RPM, atomización inteligente 1-a-4 sin penalización por reciclado, priorización editorial y auditoría CLI local (`scripts/auditar_monetizacion.py`).
 - **Exclusión:** No inventa métricas, no omite ninguna de las 4 plataformas y no genera ni renderiza videos finales.
@@ -21,20 +21,18 @@ Estandarizar la auditoría integral, el plan de crecimiento y la arquitectura de
 
 ## Entradas y requisitos
 1. **Lectura previa obligatoria:**
-   - Directorio `studio-shared/mis-ideas/`.
-   - Auditoría base vigente: `studio-shared/mis-ideas/[24 de noviembre de 2026] - [Mejores ideas para expandir mi audiencia] - Auditoria y formula ganadora Un Dato Mas IG.md`.
-   - Perfil de marca en `Agencia_Principal/contexts/brands/un-dato-mas/` (si existe).
+   - Perfil y auditorías aisladas de la marca activa en `Agencia_Principal/contexts/brands/<marca>/` (`auditorias/`, `registro_fuentes_y_estado.md`, `voz_y_tono.md`).
 2. **Script verificable incluido:** `scripts/auditar_monetizacion.py` (ejecutable en Python 3 sin dependencias externas).
 
 ## Procedimiento
 
 ### 1. Ingesta Obligatoria de Identidad e Historial
-Antes de opinar o proponer ideas, ejecutar el auditor local o leer directamente `studio-shared/mis-ideas/`:
+Antes de opinar o proponer ideas, ejecutar el auditor local por marca o listar sus ideas pendientes:
 ```bash
 python3 Agencia_Principal/skills/monetizacion-multiplataforma-canales/scripts/auditar_monetizacion.py \
-  --mis-ideas studio-shared/mis-ideas
+  --marca <slug-marca> --listar-ideas
 ```
-Extraer: mediana histórica, mejores *outliers* verificados, pilares ganadores (ej. Nostalgia/Historia Humana LATAM `60%`, Ciencia Cotidiana/Mitos Rotos `25%`, Mascotas/Afecto `15%`), errores detectados (ráfagas, baja resolución `720×1280`, videos de >3 min en Reels, hashtags ajenos como `#AprendeEnTikTok`, palabras sensibles en línea 1).
+Extraer: mediana histórica, mejores *outliers* verificados, pilares ganadores e incidencias detectadas en las auditorías previas de la marca.
 
 ### 2. Matriz Unificada de las 4 Plataformas (Nunca Omitir Ninguna)
 
@@ -59,9 +57,9 @@ Al aprobar una idea ganadora en Prompt 1, definir su plan de distribución nativ
 - **Etapa 2 · Productora de Comerciales (B2B / Marcas):** Usar el portafolio 2D (`video-studio-2d`) y 3D PBR (`video-studio-3d`) como demostración viva de retención para vender spots comerciales de `15s / 30s / 60s` (`produccion-comercial-anuncios` + `ad-creative` + `crm`).
 
 ## Entrega y validación
-1. Resultado verificado de `auditar_monetizacion.py` (sin datos inventados).
+1. Resultado verificado de `auditar_monetizacion.py --marca <slug-marca>` (sin datos inventados).
 2. Diagnóstico separado para **YouTube, Instagram, Facebook y TikTok** (las 4 obligatorias).
-3. Plan accionable de ideas, cadencia, formato y monetización guardado automáticamente en `studio-shared/mis-ideas/[DD de mes de YYYY] - [Categoría] - Nombre del tema.md`.
+3. Plan accionable de ideas, cadencia, formato y monetización guardado automáticamente en `Agencia_Principal/contexts/brands/<slug-marca>/auditorias/[YYYY-MM-DD] - [Categoría] - <slug>.md`.
 
 ## Recursos, procedencia y mantenimiento
 - **Scripts:** `scripts/auditar_monetizacion.py`.

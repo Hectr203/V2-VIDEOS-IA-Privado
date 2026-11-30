@@ -19,7 +19,7 @@ class PromptsMaestrosEnReadmeTests(unittest.TestCase):
         for pid in ('I1', 'I2', 'I3', 'A1', 'A2', 'A3', 'A3a', 'A3b', 'A3c', 'A4', 'A5', 'A6', 'B-2D', 'B-3D', 'C1', 'C2'):
             self.assertRegex(README, rf'\*\*{re.escape(pid)}\*\*', pid)
         self.assertIn('elevenlabs_cli.py modelos', README)
-        self.assertIn('SOYHLrjzK2X1ezoPC6cr', README)
+        self.assertIn('nPczCjzI2devNBz1zQrb', README)
         self.assertIn('Applio', README)
         self.assertIn('[MULTI]', README)
 

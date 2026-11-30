@@ -9,7 +9,7 @@ Aplicar la [precedencia](precedencia.md) y el [contrato común](../agentes/contr
   - Producciones oficiales: `video-studio-3d/projects/<canal-o-empresa>/<YYYY-MM-DD>/<slug>/` (creado exclusivamente mediante `python3 scripts/nuevo_video.py`).
   - Prototipos y pruebas: `video-studio-3d/proyectos-test/<slug>/` (protegido por hook).
   - Cada proyecto aloja sus assets en `assets/`, previsualizaciones en `previews/` y entregables finales en `renders/` (`renders/<slug>.mp4` y `renders/thumbnail.png`).
-- **Activos globales compartidos sin duplicidad:** Ambos estudios enlazan `assets`, `mis-ideas` y `mis-temas` hacia `studio-shared/` para unificar el catálogo de 414 audios, el historial anti-repetición y la identidad de marca.
+- **Activos globales compartidos sin duplicidad:** Ambos estudios comparten `studio-shared/assets/` para el catálogo de audios e historial anti-repetición, manteniendo contextos e ideas por marca aislados en `Agencia_Principal/contexts/brands/<marca>/`.
 
 ## 2. Motor Técnico 3D (`@remotion/three` + Three.js PBR)
 - **100 % Determinista por Fotograma:** Todo giro, traslación de cámara, crecimiento de capa, oxidación, despiece (*exploded view*) o depósito atómico debe calcularse en función de `useCurrentFrame()` (cero `useFrame` impuro basado en reloj delta en tiempo real), variando ángulo/escala cada `2–4 s` de manera motivada por la narración.
@@ -18,6 +18,6 @@ Aplicar la [precedencia](precedencia.md) y el [contrato común](../agentes/contr
 - **Geometría Procedural Original + Soporte `.glb` Opcional:** Construir piezas técnicas a medida (cortes microscópicos `MicroLayerStack3D`, podios de producto `CommercialPodium3D`, tanques transparentes `ElectrolysisTank3D`, mallas atómicas `AtomicLattice3D` con `InstancedMesh` o productos nuevos de comerciales) directamente en TypeScript; usar `useGLTF` solo cuando se requiera un modelo orgánico complejo. Prohibido reutilizar elementos de anillos.
 
 ## 3. Voz Predeterminada, Comerciales y Estándar Acústico
-- **ElevenLabs Voz Oficial por Defecto:** `SOYHLrjzK2X1ezoPC6cr` (`ELEVENLABS_DEFAULT_VOICE_ID=SOYHLrjzK2X1ezoPC6cr`, modelo por defecto `eleven_flash_v2_5`) a través del Gateway Multi-Cuenta.
+- **ElevenLabs Voz Principal:** Brian `nPczCjzI2devNBz1zQrb` (`ELEVENLABS_DEFAULT_VOICE_ID=nPczCjzI2devNBz1zQrb`), secundaria Charlie `IKne3meq5aSn9XLyUdCD` (`ELEVENLABS_SECONDARY_VOICE_ID=IKne3meq5aSn9XLyUdCD`), modelo por defecto `eleven_flash_v2_5`, a través del Gateway Multi-Cuenta.
 - **Resolución mínima:** `1080×1920` (`9:16`), `1920×1080` (`16:9`) o `1:1`/`4:5` comercial.
 - **Puerta de Calidad Pre-Render:** Generar e inspeccionar obligatoriamente `render.mjs --stills` (`renders/contact-sheet.jpg`), validar compilación TypeScript (`tsc --noEmit`) y comprobar niveles EBU R128 (`-18` a `-19 LUFS`, True Peak `< -1.0 dBFS`) antes de entregar.

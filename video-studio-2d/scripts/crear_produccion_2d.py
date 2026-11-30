@@ -74,7 +74,7 @@ def generar_storyboard_plantilla(titulo: str, tema: str) -> dict:
     return {
         "title": titulo,
         "voice_provider": "elevenlabs",
-        "voice_id": "SOYHLrjzK2X1ezoPC6cr",
+        "voice_id": "nPczCjzI2devNBz1zQrb",
         "elevenlabs_model": "eleven_flash_v2_5",
         "voice": "es-MX-JorgeNeural",
         "rate": "+0%",

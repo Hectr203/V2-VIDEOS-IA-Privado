@@ -29,12 +29,21 @@ def slugify_nombre(texto: str) -> str:
     return texto.strip("-")
 
 
-def generar_project_json(slug: str, canal: str, titulo: str, estudio: str, formato: str, fecha: str) -> dict:
+def generar_project_json(
+    slug: str,
+    canal: str,
+    titulo: str,
+    estudio: str,
+    formato: str,
+    fecha: str,
+    source_idea_number: int | None = None,
+    source_idea_slug: str | None = None,
+) -> dict:
     es_vertical = formato.lower() == "vertical"
     width = 1080 if es_vertical else 1920
     height = 1920 if es_vertical else 1080
 
-    return {
+    data = {
         "id": slug,
         "channel": canal,
         "title": titulo,
@@ -47,92 +56,149 @@ def generar_project_json(slug: str, canal: str, titulo: str, estudio: str, forma
         "version": "2.0.0",
         "status": "draft",
     }
+    if source_idea_number is not None:
+        data["source_idea_number"] = source_idea_number
+    if source_idea_slug:
+        data["source_idea_slug"] = source_idea_slug
+    return data
 
 
-def generar_storyboard_3d(titulo: str, canal: str) -> dict:
+def _construir_escena(scene_id: str, beat: str, texto: str, extra: dict) -> dict:
+    return {
+        "scene_id": scene_id,
+        "beat": beat,
+        "dialogue": texto,
+        "text": texto,
+        **extra,
+    }
+
+
+def generar_storyboard_3d(
+    titulo: str,
+    canal: str,
+    gancho_inicial: str | None = None,
+    portada_texto: str | None = None,
+) -> dict:
+    hook = gancho_inicial or f"¿Sabías el secreto oculto detrás de {titulo} que nadie imagina en 10 segundos?"
+    dev = (
+        f"Parece magia o mito, pero en realidad y sin embargo el verdadero detalle detrás de {titulo} "
+        "provoca asombro y revela una verdad extrema."
+    )
+    outro = (
+        "En shock ante este misterio y paradoja, ¿te esperabas este truco increíble? "
+        "Cuéntanos y comenta qué objeto exploramos ahora."
+    )
+    portada_badge = (portada_texto or "SECRETO 3D").strip().upper()
     return {
         "title": titulo,
         "channel": canal,
-        "duration_estimate_sec": 35,
+        "duration_estimate_sec": 30,
         "voice": {
             "provider": "elevenlabs",
-            "voice_id": "SOYHLrjzK2X1ezoPC6cr",
+            "voice_id": "nPczCjzI2devNBz1zQrb",
             "model_id": "eleven_flash_v2_5",
             "rate": "+10%",
         },
         "scenes": [
-            {
-                "scene_id": "hook_01",
-                "beat": "Gancho inicial de alto impacto",
-                "dialogue": f"¿Alguna vez te has preguntado el misterio detrás de {titulo}?",
-                "visual_style": "DarkLuxuryStudio",
-                "camera_rig": "OrbitHero",
-                "props": ["CommercialPodium3D", "FloatingCard3D"],
-                "lighting": "StudioThreePoint",
-                "keyframe_second": 2.0,
-            },
-            {
-                "scene_id": "development_02",
-                "beat": "Revelación del dato central",
-                "dialogue": "Lo que la ciencia ha descubierto recientemente desafía todo lo que creíamos saber.",
-                "visual_style": "TechGrid",
-                "camera_rig": "MacroSweep",
-                "props": ["FloatingCard3D"],
-                "lighting": "CyberpunkNeon",
-                "keyframe_second": 12.0,
-            },
-            {
-                "scene_id": "outro_03",
-                "beat": "Cierre y llamado a la acción",
-                "dialogue": "Síguenos para más revelaciones en un solo minuto.",
-                "visual_style": "DarkLuxuryStudio",
-                "camera_rig": "OrbitHero",
-                "props": ["CommercialPodium3D"],
-                "lighting": "StudioThreePoint",
-                "keyframe_second": 30.0,
-            },
+            _construir_escena(
+                "hook_01",
+                "Gancho inicial de alto impacto",
+                hook,
+                {
+                    "visual_style": "DarkLuxuryStudio",
+                    "palette": "obsidian_gold",
+                    "camera_rig": "OrbitHero",
+                    "props": ["CommercialPodium3D", "FloatingCard3D"],
+                    "lighting": "StudioThreePoint",
+                    "keyframe_second": 2.0,
+                },
+            ),
+            _construir_escena(
+                "development_02",
+                "Revelación del mecanismo o evidencia",
+                dev,
+                {
+                    "visual_style": "TechGrid",
+                    "palette": "cyan_lab",
+                    "camera_rig": "MacroSweep",
+                    "props": ["FloatingCard3D"],
+                    "lighting": "CyberpunkNeon",
+                    "keyframe_second": 12.0,
+                },
+            ),
+            _construir_escena(
+                "outro_03",
+                "Cierre participativo y llamado a la acción",
+                outro,
+                {
+                    "visual_style": "MicroCutaway3D",
+                    "palette": "emerald_outro",
+                    "camera_rig": "OrbitHero",
+                    "props": ["CommercialPodium3D"],
+                    "lighting": "StudioThreePoint",
+                    "keyframe_second": 24.0,
+                },
+            ),
         ],
         "thumbnail": {
-            "title_line_1": "EL SECRETO",
-            "title_line_2": "DEVELADO",
+            "badge": portada_badge,
+            "title_line_1": portada_badge,
+            "title_line_2": titulo.upper(),
             "accent_color": "#f59e0b",
         },
     }
 
 
-def generar_storyboard_2d(titulo: str, canal: str) -> dict:
+def generar_storyboard_2d(
+    titulo: str,
+    canal: str,
+    gancho_inicial: str | None = None,
+    portada_texto: str | None = None,
+) -> dict:
+    hook = gancho_inicial or f"¿Sabías la verdad oculta detrás de {titulo} que casi nadie conoce hoy?"
+    dev = (
+        f"Parece un mito increíble, pero en realidad existen 10 datos de asombro, shock, "
+        f"magia y miedo detrás de {titulo}. ¿Te esperabas este secreto oculto? Comenta abajo."
+    )
+    badge = (portada_texto or canal.replace("-", " ").strip().upper() or "DATO CLAVE").upper()
     return {
         "title": titulo,
         "channel": canal,
-        "duration_estimate_sec": 35,
+        "duration_estimate_sec": 25,
         "voice": {
             "provider": "elevenlabs",
-            "voice_id": "SOYHLrjzK2X1ezoPC6cr",
+            "voice_id": "nPczCjzI2devNBz1zQrb",
             "model_id": "eleven_flash_v2_5",
             "rate": "+12%",
         },
         "scenes": [
-            {
-                "scene_id": "hook_01",
-                "beat": "Gancho visual con personaje cartoon editorial",
-                "dialogue": f"¡Atención! Lo que vas a ver sobre {titulo} cambiará tu perspectiva.",
-                "character": "profesor",
-                "backdrop": "RadialSunburstBackdrop",
-                "hud": "StoryStateHUD",
-                "keyframe_second": 2.0,
-            },
-            {
-                "scene_id": "development_02",
-                "beat": "Explicación dinámica con recortes y props",
-                "dialogue": "Analicemos exactamente qué ocurre detrás de escena.",
-                "character": "cientifico",
-                "backdrop": "VersusSplitBackdrop",
-                "hud": "TearOffCalendar",
-                "keyframe_second": 15.0,
-            },
+            _construir_escena(
+                "hook_01",
+                "Gancho visual con personaje cartoon editorial",
+                hook,
+                {
+                    "character": "profesor",
+                    "backdrop": "RadialSunburstBackdrop",
+                    "palette": "amber_burst",
+                    "hud": "StoryStateHUD",
+                    "keyframe_second": 2.0,
+                },
+            ),
+            _construir_escena(
+                "development_02",
+                "Explicación dinámica con re-gancho y cierre participativo",
+                dev,
+                {
+                    "character": "cientifico",
+                    "backdrop": "VersusSplitBackdrop",
+                    "palette": "cyan_versus",
+                    "hud": "TearOffCalendar",
+                    "keyframe_second": 15.0,
+                },
+            ),
         ],
         "thumbnail": {
-            "badge": (canal.replace("-", " ").strip().upper() or "DATO CLAVE"),
+            "badge": badge,
             "headline": titulo.upper(),
             "expression": "sorprendido",
         },
@@ -169,8 +235,19 @@ const previewsDir = path.join(here, 'previews');
 await fs.mkdir(rendersDir, {{recursive: true}});
 await fs.mkdir(previewsDir, {{recursive: true}});
 
+const projectMetaPath = path.join(here, 'project.json');
+const projectMeta = fsSync.existsSync(projectMetaPath)
+  ? JSON.parse(fsSync.readFileSync(projectMetaPath, 'utf-8'))
+  : {{format: 'vertical'}};
+const projectEsHorizontal = String(projectMeta.format || '').toLowerCase() === 'horizontal';
+
 const isStillOnly = process.argv.includes('--stills') || process.argv.includes('--preview');
 const isThumbnailOnly = process.argv.includes('--thumbnail');
+const isBoth = process.argv.includes('--both') || process.argv.includes('--aspect=both');
+const isHorizontalFlag = process.argv.includes('--horizontal');
+
+const wantsHorizontal = isBoth || isHorizontalFlag || projectEsHorizontal;
+const wantsVertical = isBoth || (!isHorizontalFlag && !projectEsHorizontal);
 
 const chromiumOptions = {{gl: 'angle'}};
 
@@ -189,25 +266,48 @@ const serveUrl = await bundle({{
   }},
 }});
 
+async function renderThumbnails() {{
+  let defaultThumb = null;
+  if (wantsVertical) {{
+    const compV = await selectComposition({{serveUrl, id: 'ThumbnailVertical', chromiumOptions}});
+    const outV = path.join(rendersDir, 'miniatura-vertical.png');
+    await renderStill({{serveUrl, composition: compV, output: outV, frame: 0, imageFormat: 'png', chromiumOptions}});
+    defaultThumb = outV;
+    console.log('✅ Miniatura vertical generada en:', outV);
+  }}
+  if (wantsHorizontal) {{
+    const compH = await selectComposition({{serveUrl, id: 'ThumbnailHorizontal', chromiumOptions}});
+    const outH = path.join(rendersDir, 'miniatura-horizontal.png');
+    await renderStill({{serveUrl, composition: compH, output: outH, frame: 0, imageFormat: 'png', chromiumOptions}});
+    if (!defaultThumb) defaultThumb = outH;
+    console.log('✅ Miniatura horizontal generada en:', outH);
+  }}
+  if (defaultThumb) {{
+    const aliasThumb = path.join(rendersDir, 'thumbnail.png');
+    await fs.copyFile(defaultThumb, aliasThumb);
+  }}
+}}
+
 if (isThumbnailOnly) {{
-  console.log('🖼️ Renderizando miniatura oficial...');
-  const comp = await selectComposition({{serveUrl, id: 'Thumbnail', chromiumOptions}});
-  const thumbPath = path.join(rendersDir, 'thumbnail.png');
-  await renderStill({{
-    serveUrl,
-    composition: comp,
-    output: thumbPath,
-    frame: 0,
-    imageFormat: 'png',
-    chromiumOptions,
-  }});
-  console.log('✅ Miniatura final generada en:', thumbPath);
+  console.log('🖼️ Renderizando miniatura(s) oficial(es)...');
+  await renderThumbnails();
 }} else if (isStillOnly) {{
-  console.log('📸 Renderizando capturas de previsualización (stills)...');
-  const comp = await selectComposition({{serveUrl, id: 'Main', chromiumOptions}});
-  const frames = [30, 90, 180];
+  console.log('📸 Renderizando capturas de previsualización (stills + contact-sheet)...');
+  const mainId = wantsVertical ? 'MainVertical' : 'MainHorizontal';
+  const comp = await selectComposition({{serveUrl, id: mainId, chromiumOptions}});
+
+  let frames = [30, 90, 180, Math.max(210, comp.durationInFrames - 30)];
+  const tlPath = path.join(here, 'src', 'timeline.json');
+  if (fsSync.existsSync(tlPath)) {{
+    const tl = JSON.parse(fsSync.readFileSync(tlPath, 'utf-8'));
+    if (Array.isArray(tl.scenes) && tl.scenes.length > 0) {{
+      frames = tl.scenes.map((sc) => Math.max(0, Math.round((sc.start || 0) + (sc.frames || 60) * 0.5)));
+    }}
+  }}
+
+  const stillPaths = [];
   for (let i = 0; i < frames.length; i++) {{
-    const f = Math.min(frames[i], comp.durationInFrames - 1);
+    const f = Math.min(frames[i], Math.max(0, comp.durationInFrames - 1));
     const stillPath = path.join(previewsDir, `preview_beat_${{i + 1}}.png`);
     await renderStill({{
       serveUrl,
@@ -217,40 +317,71 @@ if (isThumbnailOnly) {{
       imageFormat: 'png',
       chromiumOptions,
     }});
+    stillPaths.push(stillPath);
     console.log(`✅ Preview frame ${{f}} -> ${{stillPath}}`);
   }}
-}} else {{
-  console.log('🎬 Renderizando Video Completo Master...');
-  const comp = await selectComposition({{serveUrl, id: 'Main', chromiumOptions}});
-  const videoPath = path.join(rendersDir, '{slug}.mp4');
-  await renderMedia({{
-    serveUrl,
-    composition: comp,
-    outputLocation: videoPath,
-    codec: 'h264',
-    crf: 18,
-    chromiumOptions,
-  }});
-  console.log('✅ Video final completado en:', videoPath);
 
-  const masterPath = path.resolve(studio, '../scripts/masterizar_audio_video.py');
-  if (fsSync.existsSync(masterPath)) {{
-    console.log('🔊 Ejecutando masterización EBU R128 y QA de audio...');
-    execFileSync('python3', [masterPath, '--video', videoPath, '--reporte', path.join(rendersDir, 'qa_audio.json')], {{stdio: 'inherit'}});
+  if (stillPaths.length > 0) {{
+    const cols = stillPaths.length <= 2 ? stillPaths.length : 2;
+    const rows = Math.ceil(stillPaths.length / cols);
+    const contactPath = path.join(rendersDir, 'contact-sheet.jpg');
+    try {{
+      const args = ['-y'];
+      for (const p of stillPaths) args.push('-i', p);
+      const scaleChains = stillPaths.map((_, idx) => `[${{idx}}:v]scale=540:-1[v${{idx}}]`).join(';');
+      const concatInputs = stillPaths.map((_, idx) => `[v${{idx}}]`).join('');
+      const filter =
+        stillPaths.length === 1
+          ? '[0:v]scale=720:-1[out]'
+          : `${{scaleChains}};${{concatInputs}}concat=n=${{stillPaths.length}}:v=1:a=0,tile=${{cols}}x${{rows}}[out]`;
+      args.push('-filter_complex', filter, '-map', '[out]', '-q:v', '3', contactPath);
+      execFileSync('ffmpeg', args, {{stdio: 'inherit'}});
+      console.log('✅ Hoja de contactos generada en:', contactPath);
+    }} catch (err) {{
+      console.warn('⚠️ No se pudo ensamblar contact-sheet.jpg con ffmpeg:', err.message);
+    }}
   }}
 
-  // Renderizar miniatura automáticamente al completar el video
-  const thumbComp = await selectComposition({{serveUrl, id: 'Thumbnail', chromiumOptions}});
-  const thumbPath = path.join(rendersDir, 'thumbnail.png');
-  await renderStill({{
-    serveUrl,
-    composition: thumbComp,
-    output: thumbPath,
-    frame: 0,
-    imageFormat: 'png',
-    chromiumOptions,
-  }});
-  console.log('✅ Miniatura complementaria generada en:', thumbPath);
+  await renderThumbnails();
+}} else {{
+  console.log('🎬 Renderizando Video Completo Master...');
+  const masterPath = path.resolve(studio, '../scripts/masterizar_audio_video.py');
+
+  async function renderAndMaster(compId, outVideoPath, qaJsonPath) {{
+    const comp = await selectComposition({{serveUrl, id: compId, chromiumOptions}});
+    await renderMedia({{
+      serveUrl,
+      composition: comp,
+      outputLocation: outVideoPath,
+      codec: 'h264',
+      crf: 18,
+      chromiumOptions,
+    }});
+    console.log('✅ Video final completado en:', outVideoPath);
+    if (fsSync.existsSync(masterPath)) {{
+      console.log('🔊 Ejecutando masterización EBU R128 y QA de audio...');
+      execFileSync('python3', [masterPath, '--video', outVideoPath, '--reporte', qaJsonPath], {{stdio: 'inherit'}});
+    }}
+  }}
+
+  if (wantsVertical) {{
+    await renderAndMaster(
+      'MainVertical',
+      path.join(rendersDir, '{slug}.mp4'),
+      path.join(rendersDir, 'qa_audio.json'),
+    );
+  }}
+  if (wantsHorizontal) {{
+    const horizName = wantsVertical ? '{slug}-horizontal.mp4' : '{slug}.mp4';
+    const horizQa = wantsVertical ? 'qa_audio_horizontal.json' : 'qa_audio.json';
+    await renderAndMaster(
+      'MainHorizontal',
+      path.join(rendersDir, horizName),
+      path.join(rendersDir, horizQa),
+    );
+  }}
+
+  await renderThumbnails();
 }}
 """
 
@@ -440,18 +571,20 @@ export const MainContent: React.FC = () => {
 """
 
 
-def generar_thumbnail_3d_tsx(titulo: str) -> str:
-    escaped_title = titulo.upper()
+def generar_thumbnail_3d_tsx(titulo: str, portada_texto: str | None = None) -> str:
+    badge_json = json.dumps((portada_texto or "SECRETO 3D").strip().upper(), ensure_ascii=False)
+    titulo_json = json.dumps(titulo.upper(), ensure_ascii=False)
     return f"""import React from 'react';
 import {{ AbsoluteFill, useVideoConfig }} from 'remotion';
 import {{ StudioStage3D, CommercialPodium3D, PresenterCharacter3D }} from 'shared-art-3d';
 
 export const ThumbnailContent: React.FC = () => {{
   const {{ width, height }} = useVideoConfig();
+  const isHorizontal = width > height;
 
   return (
     <AbsoluteFill style={{{{ width: '100%', height: '100%', position: 'relative', backgroundColor: '#0b0d14' }}}}>
-      <StudioStage3D width={{width}} height={{height}} cameraPosition={{[0, 1.4, 4.6]}}>
+      <StudioStage3D width={{width}} height={{height}} cameraPosition={{isHorizontal ? [0.9, 1.3, 4.9] : [0, 1.4, 4.6]}}>
         <CommercialPodium3D position={{[0, -1.2, 0]}} accentColor="#f59e0b" />
         <PresenterCharacter3D
           f={{15}}
@@ -465,13 +598,13 @@ export const ThumbnailContent: React.FC = () => {{
       <div
         style={{{{
           position: 'absolute',
-          top: 140,
-          left: 60,
-          right: 60,
+          top: isHorizontal ? 96 : 140,
+          left: isHorizontal ? 80 : 60,
+          right: isHorizontal ? '42%' : 60,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'center',
-          textAlign: 'center',
+          alignItems: isHorizontal ? 'flex-start' : 'center',
+          textAlign: isHorizontal ? 'left' : 'center',
           fontFamily: 'system-ui, -apple-system, sans-serif',
           zIndex: 10,
         }}}}
@@ -481,26 +614,26 @@ export const ThumbnailContent: React.FC = () => {{
             backgroundColor: '#f59e0b',
             color: '#000',
             fontWeight: 900,
-            fontSize: 42,
+            fontSize: isHorizontal ? 38 : 42,
             padding: '8px 24px',
             borderRadius: 8,
             letterSpacing: 2,
             textTransform: 'uppercase',
           }}}}
         >
-          SECRETO REVELADO
+          {{{badge_json}}}
         </span>
         <h1
           style={{{{
             color: '#fff',
-            fontSize: 72,
+            fontSize: isHorizontal ? 64 : 72,
             fontWeight: 900,
             marginTop: 20,
             textShadow: '0 8px 32px rgba(0,0,0,0.8)',
             lineHeight: 1.1,
           }}}}
         >
-          {escaped_title}
+          {{{titulo_json}}}
         </h1>
       </div>
     </AbsoluteFill>
@@ -536,12 +669,44 @@ export const Root: React.FC = () => {{
         height={{{height}}}
       />
       <Composition
+        id="MainVertical"
+        component={{MainContent}}
+        durationInFrames={{durationInFrames}}
+        fps={{30}}
+        width={{1080}}
+        height={{1920}}
+      />
+      <Composition
+        id="MainHorizontal"
+        component={{MainContent}}
+        durationInFrames={{durationInFrames}}
+        fps={{30}}
+        width={{1920}}
+        height={{1080}}
+      />
+      <Composition
         id="Thumbnail"
         component={{ThumbnailContent}}
         durationInFrames={{1}}
         fps={{30}}
         width={{{width}}}
         height={{{height}}}
+      />
+      <Composition
+        id="ThumbnailVertical"
+        component={{ThumbnailContent}}
+        durationInFrames={{1}}
+        fps={{30}}
+        width={{1080}}
+        height={{1920}}
+      />
+      <Composition
+        id="ThumbnailHorizontal"
+        component={{ThumbnailContent}}
+        durationInFrames={{1}}
+        fps={{30}}
+        width={{1920}}
+        height={{1080}}
       />
     </>
   );
@@ -759,8 +924,11 @@ export const MainContent: React.FC = () => {{
 """
 
 
-def generar_thumbnail_2d_tsx(titulo: str, canal: str) -> str:
-    canal_badge = json.dumps(canal.replace("-", " ").strip().upper() or "DATO CLAVE", ensure_ascii=False)
+def generar_thumbnail_2d_tsx(titulo: str, canal: str, portada_texto: str | None = None) -> str:
+    canal_badge = json.dumps(
+        (portada_texto or canal.replace("-", " ").strip().upper() or "DATO CLAVE").upper(),
+        ensure_ascii=False,
+    )
     titulo_upper = json.dumps(titulo.upper(), ensure_ascii=False)
     return f"""import React from 'react';
 import {{ useVideoConfig }} from 'remotion';
@@ -1587,15 +1755,79 @@ def generar_timeline_inicial(storyboard_data: dict, titulo: str) -> dict:
     }
 
 
+def resolver_idea_recomendada(canal: str, numero_idea: int, base_dir: Path) -> dict:
+    """Resuelve los metadatos de una idea recomendada (#N) desde las auditorías de la marca."""
+    canal_slug = slugify_nombre(canal)
+    auditorias_dir = base_dir / "Agencia_Principal" / "contexts" / "brands" / canal_slug / "auditorias"
+    if not auditorias_dir.is_dir():
+        raise FileNotFoundError(f"No existe el directorio de auditorías para la marca '{canal_slug}': {auditorias_dir}")
+
+    auditor_script = (
+        base_dir
+        / "Agencia_Principal"
+        / "skills"
+        / "monetizacion-multiplataforma-canales"
+        / "scripts"
+        / "auditar_monetizacion.py"
+    )
+    if not auditor_script.is_file():
+        auditor_script = (
+            Path(__file__).resolve().parents[1]
+            / "Agencia_Principal"
+            / "skills"
+            / "monetizacion-multiplataforma-canales"
+            / "scripts"
+            / "auditar_monetizacion.py"
+        )
+
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("auditar_monetizacion", auditor_script)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"No se pudo cargar auditar_monetizacion desde {auditor_script}")
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+
+    ideas = modulo.extraer_ideas_recomendadas(auditorias_dir, marca_slug=canal_slug, repo_root=base_dir)
+    for item in ideas:
+        if item.get("numero") == numero_idea:
+            return item
+    raise ValueError(f"No se encontró la Idea #{numero_idea} en {auditorias_dir}")
+
+
 def crear_nuevo_video(
-    estudio: str,
-    canal: str,
-    slug: str,
-    titulo: str,
+    estudio: str | None = None,
+    canal: str = "",
+    slug: str | None = None,
+    titulo: str | None = None,
     formato: str = "vertical",
     fecha: str | None = None,
     base_dir: Path | None = None,
+    desde_idea: int | None = None,
+    gancho_inicial: str | None = None,
+    portada_texto: str | None = None,
 ) -> Path:
+    if base_dir is None:
+        base_dir = Path(__file__).resolve().parents[1]
+
+    source_idea_number: int | None = None
+    source_idea_slug: str | None = None
+
+    if desde_idea is not None:
+        if not canal:
+            raise ValueError("Debes indicar --canal cuando utilizas --desde-idea.")
+        idea = resolver_idea_recomendada(canal, desde_idea, base_dir)
+        source_idea_number = int(desde_idea)
+        source_idea_slug = str(idea.get("slug_sugerido") or "")
+        estudio = estudio or idea.get("estudio_sugerido") or "2d"
+        slug = slug or source_idea_slug
+        titulo = titulo or str(idea.get("titulo_yt") or idea.get("titulo") or f"Idea {desde_idea}")
+        gancho_inicial = gancho_inicial or (idea.get("gancho_verbal") or None)
+        portada_texto = portada_texto or (idea.get("portada_texto") or None)
+
+    if not estudio or not canal or not slug or not titulo:
+        raise ValueError("Debes proporcionar --estudio, --canal, --slug y --titulo (o usar --desde-idea con --canal).")
+
     estudio = estudio.lower()
     if estudio not in ("2d", "3d"):
         raise ValueError("El parámetro --estudio debe ser '2d' o '3d'.")
@@ -1605,9 +1837,6 @@ def crear_nuevo_video(
 
     canal_slug = slugify_nombre(canal)
     video_slug = slugify_nombre(slug)
-
-    if base_dir is None:
-        base_dir = Path(__file__).resolve().parents[1]
 
     studio_folder = f"video-studio-{estudio}"
     project_dir = base_dir / studio_folder / "projects" / canal_slug / fecha / video_slug
@@ -1623,15 +1852,24 @@ def crear_nuevo_video(
         d.mkdir(parents=True, exist_ok=True)
 
     # 1. project.json
-    project_data = generar_project_json(video_slug, canal_slug, titulo, estudio, formato, fecha)
+    project_data = generar_project_json(
+        video_slug,
+        canal_slug,
+        titulo,
+        estudio,
+        formato,
+        fecha,
+        source_idea_number=source_idea_number,
+        source_idea_slug=source_idea_slug,
+    )
     with open(project_dir / "project.json", "w", encoding="utf-8") as f:
         json.dump(project_data, f, indent=2, ensure_ascii=False)
 
     # 2. storyboard.json
     storyboard_data = (
-        generar_storyboard_3d(titulo, canal_slug)
+        generar_storyboard_3d(titulo, canal_slug, gancho_inicial=gancho_inicial, portada_texto=portada_texto)
         if estudio == "3d"
-        else generar_storyboard_2d(titulo, canal_slug)
+        else generar_storyboard_2d(titulo, canal_slug, gancho_inicial=gancho_inicial, portada_texto=portada_texto)
     )
     with open(project_dir / "storyboard.json", "w", encoding="utf-8") as f:
         json.dump(storyboard_data, f, indent=2, ensure_ascii=False)
@@ -1658,28 +1896,31 @@ def crear_nuevo_video(
         with open(src_dir / "Main.tsx", "w", encoding="utf-8") as f:
             f.write(generar_main_3d_tsx(titulo))
         with open(src_dir / "Thumbnail.tsx", "w", encoding="utf-8") as f:
-            f.write(generar_thumbnail_3d_tsx(titulo))
+            f.write(generar_thumbnail_3d_tsx(titulo, portada_texto=portada_texto))
     else:
         with open(src_dir / "index.tsx", "w", encoding="utf-8") as f:
             f.write(generar_index_3d_ts(video_slug, formato))
         with open(src_dir / "Main.tsx", "w", encoding="utf-8") as f:
             f.write(generar_main_2d_tsx(titulo, canal_slug))
         with open(src_dir / "Thumbnail.tsx", "w", encoding="utf-8") as f:
-            f.write(generar_thumbnail_2d_tsx(titulo, canal_slug))
+            f.write(generar_thumbnail_2d_tsx(titulo, canal_slug, portada_texto=portada_texto))
 
     return project_dir
 
 
 def main():
     parser = argparse.ArgumentParser(description="Crear nuevo proyecto de video 2D o 3D con jerarquía estandarizada.")
-    parser.add_argument("--estudio", "-e", choices=["2d", "3d"], required=True, help="Estudio objetivo (2d o 3d)")
+    parser.add_argument("--estudio", "-e", choices=["2d", "3d"], default=None, help="Estudio objetivo (2d o 3d; automático si usas --desde-idea)")
     parser.add_argument("--canal", "-c", required=True, help="Canal, empresa o marca (ej. mi-canal, mi-empresa)")
-    parser.add_argument("--slug", "-s", required=True, help="Slug del video (ej. misterio-triangulo-bermudas)")
-    parser.add_argument("--titulo", "-t", required=True, help="Título legible del video")
+    parser.add_argument("--slug", "-s", default=None, help="Slug del video (automático si usas --desde-idea)")
+    parser.add_argument("--titulo", "-t", default=None, help="Título legible del video (automático si usas --desde-idea)")
     parser.add_argument("--formato", "-f", choices=["vertical", "horizontal"], default="vertical", help="Orientación del video")
     parser.add_argument("--fecha", "-d", default=None, help="Fecha en formato YYYY-MM-DD (por defecto hoy)")
+    parser.add_argument("--desde-idea", type=int, default=None, help="Número de idea recomendada en Agencia_Principal/contexts/brands/<canal>/auditorias")
 
     args = parser.parse_args()
+    if args.desde_idea is None and (not args.estudio or not args.slug or not args.titulo):
+        parser.error("Si no usas --desde-idea, debes especificar --estudio, --slug y --titulo.")
 
     ruta = crear_nuevo_video(
         estudio=args.estudio,
@@ -1688,6 +1929,7 @@ def main():
         titulo=args.titulo,
         formato=args.formato,
         fecha=args.fecha,
+        desde_idea=args.desde_idea,
     )
 
     print(f"✨ Proyecto creado con éxito en:\n{ruta}")

@@ -20,7 +20,7 @@ Diseñar, auditar y optimizar estrategias de crecimiento orgánico, retención y
   - La tarea es exclusivamente de código Remotion o render local sin decisiones de plataforma.
 
 ## Entradas y requisitos
-- Lectura obligatoria previa de `studio-shared/mis-ideas/` y de la auditoría de identidad vigente (`[24 de noviembre de 2026] - [Mejores ideas para expandir mi audiencia] - Auditoria y formula ganadora Un Dato Mas IG.md`).
+- Lectura obligatoria previa de las auditorías aisladas de la marca activa (`Agencia_Principal/contexts/brands/<marca>/auditorias/` y `registro_fuentes_y_estado.md`).
 - Métricas reales o URLs de la página de Facebook si el usuario las aporta o si hay acceso de navegador disponible (separar siempre hechos observados de hipótesis).
 
 ## Procedimiento
@@ -63,7 +63,7 @@ Combinar tres formatos complementarios según la madurez de la página:
 Toda auditoría o plan de Facebook entrega:
 1. **Diagnóstico de salud de la página** (originalidad, retención 0–3 s, formato, cadencia y cuellos de botella de monetización).
 2. **Adaptaciones nativas obligatorias** respecto a Instagram, TikTok y YouTube.
-3. **Banco de ideas/ángulos optimizados para *Shares* y *Qualified Views*** guardado en `studio-shared/mis-ideas/[DD de mes de YYYY] - [Categoría] - Nombre del tema.md`.
+3. **Banco de ideas/ángulos optimizados para *Shares* y *Qualified Views*** guardado en `Agencia_Principal/contexts/brands/<marca>/auditorias/[YYYY-MM-DD] - [Categoría] - <slug>.md`.
 4. **Copy nativo limpio** auditado con `post-scorer >= 75/100` y libre de *engagement bait* o clichés de IA.
 
 ## Recursos, procedencia y mantenimiento

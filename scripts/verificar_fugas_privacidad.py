@@ -29,10 +29,16 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("token GitHub ghp_", re.compile(r"ghp_[0-9A-Za-z]{30,}")),
 ]
 
-# Construcción segura de regex para rutas personales sin literales directos de home
+# Construcción segura de regex para rutas personales e identificadores de marca sin literales directos
 HOME_PATH_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"/" + r"home/[a-zA-Z0-9._-]+/"),
     re.compile(r"/" + r"Users/[a-zA-Z0-9._-]+/"),
+]
+
+PERSONAL_BRAND_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("componente privado heredado", re.compile(r"Brand" + r"UnDatoMasCard")),
+    ("marca personal Un Dato Más", re.compile(r"Un Dato M[" + r"aá]s")),
+    ("marca personal Más Que Contar", re.compile(r"M[" + r"aá]s Que Contar")),
 ]
 
 HOME_PATH_EXCLUDED_FILES = {
@@ -175,6 +181,14 @@ def auditar_rutas_y_contenido(
                             f"Ruta personal de usuario detectada en '{norm}'"
                         )
                         break
+
+                if not _es_linea_ejemplo_o_placeholder(added_line):
+                    for label, brand_pattern in PERSONAL_BRAND_PATTERNS:
+                        if brand_pattern.search(added_line):
+                            errores.append(
+                                f"Identificador privado ({label}) detectado en '{norm}'"
+                            )
+                            break
 
     return errores
 

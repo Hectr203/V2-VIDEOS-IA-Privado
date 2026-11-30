@@ -47,7 +47,7 @@ Conservar la fluidez espacial 3D en Remotion (`perspective: 1200px`, `preserve-3
 2. **`Z = 0px`:** Personajes cartoon articulados vivos (cambiando de pose, mirada y expresión cada 2–4 segundos al ritmo exacto de `timeline.json`).
 3. **`Z = +90px`:** Contadores mecánicos `FlipCounter3D`, recuadros `YellowCallout3D` y píldoras `DataPill3D` sincronizados con `beatProgress`.
 4. **`Z = +155px`:** `ForegroundParticles3D` o `RainOverlay` ambiental.
-5. **Subtítulos (`KiwiCaptionsPro`) y Barra (`KiwiProgressBar`):** Limpios, legibles y sin colisiones con `BrandUnDatoMasCard` en el cierre.
+5. **Subtítulos (`KiwiCaptionsPro`) y Barra (`KiwiProgressBar`):** Limpios, legibles y sin colisiones con el cierre de marca condicional (`ConditionalBrandOutro2D` / `BrandCard` en `shared-art/components/BrandCard.tsx`).
 
 ## 4. Integración Estratégica y Meditada de Recortes Web e Imágenes IA (Gemini)
 **No es obligatorio al 100 % en cada video**, sino una herramienta narrativa opcional que se activa **solo cuando realmente ayuda a entender, contextualizar o enganchar**:

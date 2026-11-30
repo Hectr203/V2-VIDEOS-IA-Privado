@@ -11,7 +11,7 @@ Durante el **Modos 2 y 3 (Producción)** cuando el usuario elija la técnica **2
 ## Entradas
 - Guion validado (`evaluar_guion.py >= 80/100`) + respuestas confirmadas del protocolo inicial del Modos 2 y 3 (dinamismo 2D, personajes originales nuevos, plataforma, duración y enfoque orgánico vs. comercial).
 - Formato y resolución mínima obligatoria (`1080×1920` vertical `9:16`, `1920×1080` horizontal `16:9` o `1:1`/`4:5` comercial, a 30 fps; prohibido entregar masters finales en `720×1280`).
-- Voz configurada (por defecto oficial ElevenLabs `SOYHLrjzK2X1ezoPC6cr` con `eleven_flash_v2_5`, o Edge TTS / Applio).
+- Voz configurada (principal Brian `nPczCjzI2devNBz1zQrb`, secundaria Charlie `IKne3meq5aSn9XLyUdCD`, modelo `eleven_flash_v2_5`, o Edge TTS / Applio).
 - Recursos de audio compartidos en `studio-shared/assets/` y librerías `video-studio-2d/shared-art/` (`cartoon/` + `dynamism/`).
 - Estructura auto-contenida en `video-studio-2d/projects/<canal-o-empresa>/<YYYY-MM-DD>/<slug>/` (o `video-studio-2d/proyectos-test/<slug>/` para pruebas).
 
@@ -20,7 +20,7 @@ Durante el **Modos 2 y 3 (Producción)** cuando el usuario elija la técnica **2
   - Aplicar automáticamente la línea gráfica y de animación consolidada en los proyectos bandera *El Chavo* (`chavo-historia-libro-crudo`), *Don Ramón* — también referido como *Doraemon* (`don-ramon-fuera-del-set`) — y *los ojos* (`como-funcionan-los-ojos`): estándar **`estilo-cartoon-editorial-3d`** (`CARTOON_INK = '#0b0d10'`, trazo `3.4px`, *flat cel*, ojos sólidos expresivos, IK `solveIK2D`, 8 poses, 7 expresiones + *lip-sync*) + **`dinamismo-visual-2d`** (`DynamicCameraRig2D`, `ImpactBackdrops2D`, `KineticTransitions2D`, `NarrativeHUD2D`, `UnitInfographics2D`), siguiendo `contexts/projects/video-creator-studio/direccion-dinamismo-referencias.md`.
   - **PROHIBIDO reutilizar personajes con derechos de autor** (*El Chavo*, *Don Ramón*, *Doraemon* ni otras franquicias). Cada nuevo video debe crear **personajes, criaturas y elementos 100 % originales desde cero** acordes al tema bajo la misma biblia de tinta y proporción.
 - Seguir la receta canónica de 4 pasos de `video-studio-2d/` ([Guía de Producción 2D](../docs/GUIA_COMPLETA_PRODUCCION_2D.md) y [README](../../README.md)):
-  1. **Scaffolding oficial**: `python3 scripts/nuevo_video.py --estudio 2d --canal <marca-activa> --slug <slug> --titulo "<Titulo>"` (o `crear_produccion_2d.py`).
+  1. **Scaffolding oficial**: `python3 scripts/nuevo_video.py --estudio 2d --canal <marca-activa> --slug <slug> --titulo "<Titulo>" --formato <vertical|horizontal>` (o `--desde-idea <N>`).
   2. **Audio y sincronización**: `python3 video-studio-2d/projects/<canal>/<fecha>/<slug>/prepare.py`.
   3. **Puerta de control visual obligatoria**: `node video-studio-2d/projects/<canal>/<fecha>/<slug>/render.mjs --stills` para inspeccionar `renders/contact-sheet.jpg`.
   4. **Renderizado final**: `node video-studio-2d/projects/<canal>/<fecha>/<slug>/render.mjs` (o `--horizontal` / `--aspect=both`).

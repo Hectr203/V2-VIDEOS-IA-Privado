@@ -23,7 +23,7 @@ Contrato operativo del agente: [asistente-principal.md](asistente-principal.md).
 2. **4 plataformas siempre cubiertas** (YouTube, Instagram, **Facebook** con prioridad, TikTok), salvo que el usuario las acote.
 3. **Coherencia visual e *IP-Safe*:** 2D = `estilo-cartoon-editorial-3d` + `dinamismo-visual-2d`; 3D = `estilo-estudio-3d-pbr`. Jamás personajes con copyright.
 4. **Preguntas simples:** una decisión por pregunta, ≤4 opciones, selección múltiple solo en estilo (`A4`). Funciona en cualquier IDE o chat.
-5. **Voz:** ElevenLabs (modelo y voz elegibles; por defecto `eleven_flash_v2_5` + `SOYHLrjzK2X1ezoPC6cr`), Applio (voz ya entrenada) o Edge-TTS.
+5. **Voz:** ElevenLabs (modelo y voz elegibles; principal Brian `nPczCjzI2devNBz1zQrb`, secundaria Charlie `IKne3meq5aSn9XLyUdCD`, modelo `eleven_flash_v2_5`), Applio (voz ya entrenada) o Edge-TTS.
 6. **Miniatura obligatoria y única por video/proyecto** en cada formato elegido (`miniatura-vertical.png` / `miniatura-horizontal.png`): arte personalizado con el protagonista, objeto o escena clave del tema y paleta de la marca activa; no se entrega el personaje base/genérico ni una portada reutilizada.
 7. **Separación público vs. privado y grafos únicos:** `.codegraph/`, `graphify-out/`, marcas reales (`contexts/brands/*/` salvo `_plantilla_marca`), estilos privados y proyectos personales están ignorados en `.gitignore`. Usar `python3 scripts/agencia.py grafos` para inicializar una sola vez o actualizar incrementalmente.
 
@@ -50,7 +50,7 @@ Todas las habilidades están registradas en `.agencia/catalogo-skills.json` y se
 | Skill | Procedencia (Licencia) | Prompt(s) | Capacidad nueva que incorpora |
 | :--- | :--- | :---: | :--- |
 | `facebook-growth-monetizacion` | Nativa (`Agencia_Principal`) | **1·2·3** | Estrategia dedicada a Facebook bajo el Programa Unificado de Monetización de Contenido (Reels 45–85 s, Video Nativo 3–6 min, *Qualified Views*, *Shares*, originalidad anti-penalización y Grupos). |
-| `monetizacion-multiplataforma-canales` | Nativa (`Agencia_Principal` · incluye `scripts/auditar_monetizacion.py`) | **1** | Auditoría unificada de los 4 canales (YouTube, Instagram, Facebook, TikTok), matriz de requisitos/RPM, atomización 1-a-4 sin penalización y verificación local automática de `studio-shared/mis-ideas/`. |
+| `monetizacion-multiplataforma-canales` | Nativa (`Agencia_Principal` · incluye `scripts/auditar_monetizacion.py`) | **1·2·3** | Auditoría unificada de los 4 canales (YouTube, Instagram, Facebook, TikTok), matriz de requisitos/RPM, extracción de ideas recomendadas (`--marca <slug> --listar-ideas`) y cruce automático contra proyectos producidos. |
 | `produccion-comercial-anuncios` | Nativa (`Agencia_Principal`) | **1·2·3** | Pipeline de **comerciales y anuncios 2D/3D** (spots 15s, 30s y 60s), arquitectura Hook-Agitate-Mechanism-Proof-Offer, 3 variantes A/B de gancho, *sound-off captions* y mapeo a `video-studio-2d` vs. `video-studio-3d`. |
 | `ad-creative` | `coreyhaines31/marketingskills` (MIT, auditada) | **1·2·3** | Estrategia creativa publicitaria para Meta/TikTok/YouTube Ads, taxonomía de formatos Meta, guías de anuncios en video motion y ciclos de iteración creativa. |
 | `copywriting` | `coreyhaines31/marketingskills` (MIT, auditada) | **1·2·3** | Frameworks persuasivos de titulares/ofertas/CTAs y lista negra exhaustiva de *AI tells* (`references/ai-tells.md`). |
@@ -73,7 +73,7 @@ python3 scripts/agencia.py validar
 python3 -m unittest discover -s tests -v
 python3 scripts/agencia.py verificar
 python3 scripts/agencia.py comprobar
-python3 skills/monetizacion-multiplataforma-canales/scripts/auditar_monetizacion.py --mis-ideas ../studio-shared/mis-ideas
+python3 skills/monetizacion-multiplataforma-canales/scripts/auditar_monetizacion.py --marca <slug-marca> --listar-ideas
 ```
 
 Para actualizar el catálogo tras crear o editar una skill:
@@ -113,7 +113,7 @@ python3 scripts/agencia.py registrar-agente nombre-del-agente
 
 ## Infraestructura Audiovisual Separada (`video-studio-2d` y `video-studio-3d`)
 
-- **`video-studio-2d/`** (FastAPI `:8000`, sin frontend web): Animación 2D dinámica (`estilo-cartoon-editorial-3d` + `dinamismo-visual-2d`), scaffolding con `video-studio-2d/scripts/crear_produccion_2d.py`.
-- **`video-studio-3d/`** (FastAPI `:8010`, sin frontend web): Diseño 3D PBR (`estilo-estudio-3d-pbr` con `@remotion/three`), scaffolding con `video-studio-3d/scripts/crear_produccion_3d.py`.
-- **`studio-shared/`**: Almacén compartido único para los 414 audios + historial anti-repetición (`assets/`), banco privado de ideas (`mis-ideas/`) y briefs/cuestionarios (`mis-temas/`).
-- **Gateway ElevenLabs Multi-Cuenta:** Voz oficial por defecto `SOYHLrjzK2X1ezoPC6cr` (`eleven_flash_v2_5`), auditable con `python3 ../video-studio-2d/scripts/elevenlabs_cli.py estado`.
+- **`video-studio-2d/`** (FastAPI `:8000`, sin frontend web): Animación 2D dinámica (`estilo-cartoon-editorial-3d` + `dinamismo-visual-2d`), scaffolding unificado con `scripts/nuevo_video.py --estudio 2d`.
+- **`video-studio-3d/`** (FastAPI `:8010`, sin frontend web): Diseño 3D PBR (`estilo-estudio-3d-pbr` con `@remotion/three`), scaffolding unificado con `scripts/nuevo_video.py --estudio 3d`.
+- **`contexts/brands/<marca>/` y `studio-shared/`**: Memoria y auditorías aisladas por marca (ignoradas en Git) + almacén compartido de audios e historial anti-repetición (`studio-shared/assets/`).
+- **Gateway ElevenLabs Multi-Cuenta:** Voz principal Brian `nPczCjzI2devNBz1zQrb`, secundaria Charlie `IKne3meq5aSn9XLyUdCD` (`eleven_flash_v2_5`), auditable con `python3 ../video-studio-2d/scripts/elevenlabs_cli.py estado`.

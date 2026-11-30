@@ -10,19 +10,19 @@ Durante el **Modos 2 y 3 (Producción)** cuando el usuario elija la técnica **3
 
 ## Entradas
 - Guion validado (`evaluar_guion.py >= 80/100`) + dirección de arte 3D confirmada en el protocolo consultivo del Modos 2 y 3 (escala Macro/Micras/Atómica/Exploded View, materiales PBR protagonistas, atmósfera de iluminación, plataforma, duración y enfoque orgánico vs. comercial).
-- Voz configurada (por defecto oficial ElevenLabs `SOYHLrjzK2X1ezoPC6cr` con `eleven_flash_v2_5`, o alternativa elegida).
+- Voz configurada (principal Brian `nPczCjzI2devNBz1zQrb`, secundaria Charlie `IKne3meq5aSn9XLyUdCD`, modelo `eleven_flash_v2_5`, o alternativa elegida).
 - Activos compartidos de `studio-shared/assets/` y librería `video-studio-3d/shared-art-3d/`.
 
 ## Acciones y límites
-- Operar exclusivamente dentro de `video-studio-3d/projects/<DD de mes de YYYY>/<slug>/` (o `video-studio-3d/proyectos-test/<slug>/` para prototipos), sin mezclar archivos en `video-studio-2d/`.
-- **Referencia Metodológica del Proyecto de *los Anillos* + Creación Original desde Cero:**
+- Operar exclusivamente dentro de `video-studio-3d/projects/<canal-o-empresa>/<YYYY-MM-DD>/<slug>/` (o `video-studio-3d/proyectos-test/<slug>/` para prototipos), sin mezclar archivos en `video-studio-2d/`.
+- **Referencia Metodológica + Creación Original desde Cero:**
   - Reutilizar la arquitectura base probada en `video-studio-3d/shared-art-3d/` (`StudioStage3D`, `PBR_PRESETS`, `MicroLayerStack3D`, `AtomicLattice3D`, `ElectrolysisTank3D`, `MinimalLuxuryCaptions3D`, `SatinMetricPill3D`, `AnamorphicSparkle3D`), pero **modelar piezas, geometrías, materiales y dirección de arte nuevas desde cero** acordes a cada tema (ej. termo al vacío, sistema solar, componentes mecánicos o producto comercial del cliente).
 - Ejecutar la receta canónica 3D:
-  1. `python3 video-studio-3d/scripts/crear_produccion_3d.py --id <slug> --titulo "<Título>"`.
-  2. `python3 video-studio-3d/projects/<fecha>/<slug>/prepare.py`.
+  1. `python3 scripts/nuevo_video.py --estudio 3d --canal <marca-activa> --slug <slug> --titulo "<Título>" --formato <vertical|horizontal>` (o `--desde-idea <N>`).
+  2. `python3 video-studio-3d/projects/<canal>/<fecha>/<slug>/prepare.py`.
   3. Modelar escenas 100 % deterministas por fotograma (`useCurrentFrame()`, cero `useFrame` impuro) con cambio de ángulo/escala cada `3–5 s` para mantener retención alta.
-  4. Generar e inspeccionar `node render.mjs --stills` (`renders/contact-sheet.jpg`) con `--gl=angle` antes del render master `1080p`.
-- **Comerciales 3D (`produccion-comercial-anuncios`):** Implementar cortes de rayos X, despieces (*exploded view*), pruebas de estrés, 3 variantes A/B de gancho en `0–3 s` y *end-card* oficial de la marca cliente (en lugar de `BrandUnDatoMasCard`).
+  4. Generar e inspeccionar `node render.mjs --stills` (`renders/contact-sheet.jpg` y `miniatura-vertical.png`/`miniatura-horizontal.png`) con `--gl=angle` antes del render master `1080p`.
+- **Comerciales 3D y Cierre Condicional (`produccion-comercial-anuncios`):** Implementar cortes de rayos X, despieces (*exploded view*), pruebas de estrés, 3 variantes A/B de gancho en `0–3 s` y *end-card* condicional (`ConditionalBrandOutro3D`) parametrizado desde `Agencia_Principal/contexts/brands/<marca-activa>/`.
 - Evitar descargas remotas `.hdr` en tiempo de render; utilizar siempre el entorno HDRI procedural local en memoria integrado en `StudioStage3D`.
 
 ## Uso de skills
@@ -36,7 +36,7 @@ Aplicar [selección común](../reglas/seleccion-skills.md), descubriendo y emple
 
 ## Entrega
 - **Miniatura(s) única(s) por proyecto:** diseñar la composición de `ThumbnailCover3D` alrededor de la pieza/escena protagonista de este video, con elementos propios del tema. Debe ser reconocible como portada de este proyecto, no una miniatura genérica reutilizada. Generar con `render.mjs --thumbnail` (`--horizontal` / `--both`).
-- Proyecto 3D autónomo en `video-studio-3d/projects/<DD de mes de YYYY>/<slug>/` con `renders/contact-sheet.jpg` inspeccionada, `renders/master-1080p.mp4` validado por `ffprobe` y métricas acústicas EBU R128 (`-18` a `-19 LUFS`, True Peak `< -1.0 dBFS`).
+- Proyecto 3D autónomo en `video-studio-3d/projects/<canal-o-empresa>/<YYYY-MM-DD>/<slug>/` con `renders/contact-sheet.jpg` inspeccionada, `renders/<slug>.mp4` validado por `ffprobe` y `renders/qa_audio.json` con métricas acústicas EBU R128 (`-18` a `-19 LUFS`, True Peak `< -1.0 dBFS`, estado `PASS`).
 
 ## Criterios de aceptación
 - Cero parpadeos ni bloqueos WebGL; todas las transformaciones 3D dependen determinísticamente de `useCurrentFrame()`.

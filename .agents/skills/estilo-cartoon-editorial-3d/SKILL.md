@@ -5,11 +5,51 @@ description: Nuevo estándar visual y motor de personajes predominante por defec
 
 # Estilo Cartoon Editorial 2D+3D — Nuevo Estándar Predominante Por Defecto
 
-Este es el **estándar visual y de personajes predominante por defecto** de la agencia en Remotion (reemplaza a `estilo-kiwi-kurzgesagt-3d` como opción por defecto; el estilo Kiwi permanece disponible como alternativa seleccionable).
+## 1. Principio Rector y Reemplazo del Estándar Anterior
+Este es el **nuevo lenguaje visual, gráfico y de personajes predominante por defecto** para todas las producciones audiovisuales de la agencia en Remotion, reemplazando al estilo cápsula anterior (`estilo-kiwi-kurzgesagt-3d`, que permanece disponible como opción alternativa seleccionable en el cuestionario inicial).
 
-- **Elenco base reutilizable en `studio-shared/assets/personajes/` (re-exportado en `video-studio-2d/shared-art/`):** Importar siempre `PersonajeEditorialModular` (personalizable en género, peinado, vestuario, sombrero, bigote, gafas y props) y el elenco canónico de los proyectos del 22–23 de noviembre (`Personaje1Base`, `Personaje2Nina`, `Personaje3Traje`, `Personaje4Marinerito`, `DonMonchitoCartoon`, `DonaAmigaCartoon`, `DoctoraIris`) junto con `sharedCartoonStyle.tsx` (`solveIK2D`, `CartoonArmIK`, `CartoonLegIK`, `CartoonHand`, `CartoonFaceFeatures`).
-- **Coherencia estricta con los proyectos del 22 y 23 de noviembre:** Todo personaje nuevo o personalizado debe respetar la geometría exacta de cabeza ovalada ancha (`rx=58..64`, `ry=49..54`), orejas redondeadas simétricas, tinta `#0b0d10` (`3.4px`, afinada para el dinamismo actual), rellenos planos *flat cel*, ojos sólidos expresivos y extremidades IK de 2 segmentos (8 poses, 7 expresiones). Seguir la guía `Agencia_Principal/contexts/projects/video-creator-studio/direccion-dinamismo-referencias.md` para cámara, fondos y ritmo.
-- **Escenario 3D multipiano y cero pestañas superiores:** `perspective: 1200px`, `FlipCounter3D`, `YellowCallout3D`, `DataPill3D`, `KiwiCaptionsPro`, `KiwiProgressBar` (prohibidos encabezados de diapositiva o contadores superiores).
-- **Recortes web e imágenes IA de Gemini (opcional y meditado):** Integrar recortes reales descargados o fondos/insertos generados con Gemini (`image-generator`) solo cuando aporten claridad o impacto real a la historia (ej. volcán en erupción de fondo mientras el personaje explica).
+- **Coherencia estilística absoluta en todo personaje nuevo:**
+  Todo personaje que exija el tema del video (un granjero, un profesor, un fisiculturista, una doctora, un niño nuevo, un astronauta, un científico o un personaje histórico) **DEBE crearse bajo esta misma biblia gráfica**, de modo que cualquier personaje del canal parezca dibujado por el mismo artista y pertenezca al mismo universo visual.
+- **100 % Video Cinematográfico (PROHIBIDO parecer presentación o diapositivas):**
+  - **Cero pestañas o encabezados superiores:** Prohibido mostrar títulos de capítulo, nombres de proyecto arriba a la izquierda o contadores de página (`1 / 14`) arriba a la derecha.
+  - **Solo barra de progreso inferior:** Únicamente se permite la línea limpia `KiwiProgressBar` en el borde inferior.
 
-Para la guía completa extendida, consultar `Agencia_Principal/skills/estilo-cartoon-editorial-3d/SKILL.md`.
+## 2. Biblia de Diseño de Personajes Modulares (`video-studio/shared-art/cartoon/`)
+Importar y construir siempre desde `video-studio/shared-art` (módulo `cartoon/`):
+
+- **Tinta y acabado:**
+  - Contorno negro tinta uniforme `CARTOON_INK = '#0b0d10'`, `CARTOON_STROKE = 3.4` (afinamiento de aprox. 23 % para la dirección dinámica actual), `strokeLinecap="round"`, `strokeLinejoin="round"`.
+  - Rellenos planos opacos (*flat cel*) con paletas armónicas editoriales y contraste limpio (evitar mezclar personajes glossy 3D o trazos infantiles primitivos dentro de la misma escena).
+- **Anatomía completa y articulación IK real (Cero poses estáticas rígidas):**
+  - Cabeza ovalada expresiva (ancho mayor que alto), orejas redondeadas integradas, ojos circulares sólidos con parpadeo (`cartoonBlink`) y mirada direccionable (`lookX`, `lookY`).
+  - Brazos (`CartoonArmIK`) y piernas (`CartoonLegIK`) articulados en 2 segmentos mediante **`solveIK2D`**, con pies aterrizados y manos intercambiables (`CartoonHand`: `abierta`, `puno`, `senalando`, `palma_arriba`).
+  - Signos anatómicos obligatorios de IK para evitar rodillas cruzadas en X o codos invertidos:
+    - Codo izquierdo natural hacia abajo: `bend = -1` (`+1` solo al cruzar brazos).
+    - Codo derecho natural hacia abajo: `bend = +1` (`-1` solo al cruzar brazos).
+    - Rodilla izquierda natural: `bend = +1` (`-1` al caminar hacia adelante); rodilla derecha: `bend = -1`.
+- **Versatilidad obligatoria en cada personaje (existente o nuevo):**
+  - **8 poses naturales:** `neutral`, `caminando`, `explicando`, `brazos_cruzados`, `pensativo`, `celebrando`, `triste_encogido`, `señalando`.
+  - **7 expresiones + *lip-sync*:** `serio`, `enojado`, `feliz`, `triste`, `sorpresa`, `pensativo`, `hablando` (`CartoonFaceFeatures`), con soporte para `mouthOpen`, `tears` y `blush`.
+  - **Vestuarios y accesorios intercambiables:** Mínimo 2–3 variantes por personaje y cumplimiento estricto de propiedad intelectual (*IP-Safe*) aplicando variaciones preventivas cuando la historia aluda a figuras o franquicias reales.
+- **Elenco base reutilizable ya listo para importar:**
+  - `Personaje1Base` (adulto base con bigote y gorro/sombrero, escala `1.00×`).
+  - `Personaje2Nina` (niña con vestido y coletas con *follow-through*, escala `0.82×`).
+  - `Personaje3Traje` (adulto alto con traje sastre y sombrero fedora, escala `1.12×`).
+  - `Personaje4Marinerito` (niño con traje marinero y gorra removible, escala `0.85×`).
+- **Cómo derivar un personaje nuevo según el tema:**
+  - Ejemplo *Granjero*: reutilizar `sharedCartoonStyle.tsx`, proporción `1.0×`, sombrero de paja con tinta `#0b0d10`, overol con tirantes y hebillas planas, botas de lodo y horca/pala modular.
+  - Ejemplo *Fisiculturista*: misma cabeza ovalada y ojos sólidos, torso trapezoidal ancho y `thickness` mayor en `CartoonArmIK` (`32–36px`) con camiseta deportiva sin mangas (`sleeveRatio: 0.28`), manteniendo exactamente el mismo trazo común `3.4px`.
+  - Ejemplo *Profesor / Científico*: proporción `1.08×`, bata blanca con solapas y bolsillo con bolígrafos, lentes rectangulares finos y cabello peinado en el mismo estilo.
+
+## 3. Escenario 3D Multipiano, Ritmo y Componentes UI
+Conservar la fluidez espacial 3D en Remotion (`perspective: 1200px`, `preserve-3d`) combinando el arte cartoon en el plano héroe con infografía flotante:
+1. **`Z = -240px`:** Atmósfera temática continua o escenario editorial cartoon / fondo fotográfico o generado con Gemini cuando aporte sentido a la historia.
+2. **`Z = 0px`:** Personajes cartoon articulados vivos (cambiando de pose, mirada y expresión cada 2–4 segundos al ritmo exacto de `timeline.json`).
+3. **`Z = +90px`:** Contadores mecánicos `FlipCounter3D`, recuadros `YellowCallout3D` y píldoras `DataPill3D` sincronizados con `beatProgress`.
+4. **`Z = +155px`:** `ForegroundParticles3D` o `RainOverlay` ambiental.
+5. **Subtítulos (`KiwiCaptionsPro`) y Barra (`KiwiProgressBar`):** Limpios, legibles y sin colisiones con el cierre de marca condicional (`ConditionalBrandOutro2D` / `BrandCard` en `shared-art/components/BrandCard.tsx`).
+
+## 4. Integración Estratégica y Meditada de Recortes Web e Imágenes IA (Gemini)
+**No es obligatorio al 100 % en cada video**, sino una herramienta narrativa opcional que se activa **solo cuando realmente ayuda a entender, contextualizar o enganchar**:
+- **Recortes de imágenes reales de internet:** Cuando un hecho histórico, objeto real, documento, mapa o figura pública gane claridad con material auténtico, investigar, descargar y procesar con fondo limpio/alfa en `public/images/<slug>/` e integrarlo con marco editorial, sombra suave (`cinemaShadow`) y animación orgánica junto al personaje cartoon.
+- **Imágenes generadas con Gemini (suscripción disponible / subagente `image-generator`):** Cuando una escena necesite un escenario impactante o visual difícil de transmitir solo con vectores (por ejemplo, una erupción volcánica espectacular de fondo mientras el personaje cartoon explica la geología, el espacio profundo o una época histórica), generar la imagen cuidando que armonice cromáticamente y colocar al personaje cartoon actuando en primer plano con separación clara de contraste.

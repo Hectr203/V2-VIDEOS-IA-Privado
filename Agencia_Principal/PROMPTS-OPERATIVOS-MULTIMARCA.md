@@ -44,7 +44,8 @@ PROTOCOLO OBLIGATORIO DE EJECUCIÓN:
      a) **Estado de Memoria de la Marca:** Fuentes registradas hoy, historial previo y tareas pendientes abiertas.
      b) **Diagnóstico por Plataforma Cubierta** (YouTube, Instagram, Facebook con foco en monetización/Shares, TikTok y/o Web): qué funciona (*outliers*), qué frena el alcance y qué corregir hoy.
      c) **Plan de 5 a 10 Ideas de Alto Retorno:** Gancho de 3 Capas (Verbal + Visual + Texto en pantalla), motor (`2D` o `3D PBR`), duración por red y clasificación (`Buscable`, `Compartible` o `Comercial`).
-   - Guarda la auditoría dentro de `Agencia_Principal/contexts/brands/<slug-marca>/auditorias/[YYYY-MM-DD]-auditoria-<slug>.md`.
+   - **Empieza desde una Idea Recomendada o Tema Nuevo:** Si el tema es `"#N"` o `"Elegir de las ideas recomendadas"`, ejecuta primero `python3 Agencia_Principal/skills/monetizacion-multiplataforma-canales/scripts/auditar_monetizacion.py --marca <slug-marca> --listar-ideas` para verificar estado, gancho y puntaje.
+   - Guarda la auditoría dentro de `Agencia_Principal/contexts/brands/<slug-marca>/auditorias/[YYYY-MM-DD]-auditoria-<slug>.md` (con tabla numerada compatible con `--desde-idea <N>`) y registra las fuentes con `python3 Agencia_Principal/scripts/agencia.py marcas registrar-fuente <slug-marca> ...`.
    - Cierra preguntándome: "¿Qué tarea pendiente o idea de `<slug-marca>` aprobamos para pasar al Prompt 2 (Diseño Audiovisual 2D/3D)?"
 ```
 
@@ -78,14 +79,16 @@ REGLAS OBLIGATORIAS DE EJECUCIÓN:
      - **En 3D (`video-studio-3d`):** **3 macro-actos continuos** con sub-beats de cámara/material cada `2–4 s` (`OrbitCameraRig3D`) y *hold* de lectura `0.4–0.8 s`, siguiendo el arco *Objeto Héroe Completo → Macro de Superficie → Corte en Micras/Capas (`MicroLayerStack3D`) → Mecanismo Físico → Retorno al Objeto*, con iluminación procedural `StudioStage3D` y elenco modular estilo `Teo3D` cuando intervenga presentador.
 
 3. DISEÑO ORIGINAL Y VERIFICACIÓN NARRATIVA (`>= 80/100`):
-   - Guarda las fuentes verificadas en `Agencia_Principal/contexts/brands/<slug-marca>/fuentes-<slug-video>.md` (o declara ficción en `editorialNotes`).
-   - Inicializa el proyecto con el CLI unificado:
-     `python3 scripts/nuevo_video.py --estudio <2d|3d> --canal <slug-marca> --slug <slug-video> --titulo "<Título>" --formato <vertical|horizontal>`
+   - **Empieza desde una Idea Recomendada o Tema Nuevo:** Si el usuario pide usar una idea recomendada o deja el tema en blanco, ejecuta `python3 Agencia_Principal/skills/monetizacion-multiplataforma-canales/scripts/auditar_monetizacion.py --marca <slug-marca> --listar-ideas`, muestra las ideas `PENDIENTES` con su `#`, puntaje y técnica, y toma la que elija.
+   - Guarda las fuentes verificadas en `Agencia_Principal/contexts/brands/<slug-marca>/fuentes-<slug-video>.md` (o declara ficción en `editorialNotes`) y regístralas con `agencia.py marcas registrar-fuente`.
+   - Inicializa el proyecto con el CLI unificado (usando `--desde-idea <N>` si proviene de auditoría o `--estudio --slug --titulo` si es tema nuevo):
+     `python3 scripts/nuevo_video.py --canal <slug-marca> --desde-idea <N> --formato <vertical|horizontal>`
+     *(o `python3 scripts/nuevo_video.py --estudio <2d|3d> --canal <slug-marca> --slug <slug-video> --titulo "<Título>" --formato <vertical|horizontal>`)*
    - Audita `storyboard.json` con `evaluar_guion.py` hasta alcanzar **VERDE (`>= 80/100`)**.
    - Diseña 3 variantes de titular para la miniatura obligatoria (`ThumbnailCover2D` / `ThumbnailCover3D`) usando la paleta/logo de `<slug-marca>` y cierre condicional (`ConditionalBrandOutro2D` / `ConditionalBrandOutro3D`).
 
 4. ENTREGABLE Y PUERTA DE CONTROL:
-   - Muéstrame: (1) La tabla de desglose rítmico aplicada al tema, (2) El puntaje de `evaluar_guion.py`, (3) Las 3 opciones de miniatura y (4) El resumen de `storyboard.json` antes de sintetizar voz y generar previsualizaciones (`python3 scripts/previsualizar.py --proyecto <ruta>`).
+   - Muéstrame: (1) La tabla de desglose rítmico aplicada al tema, (2) El puntaje de `evaluar_guion.py`, (3) Las 3 opciones de miniatura y (4) El resumen de `storyboard.json` antes de sintetizar voz (`prepare.py`) y generar `renders/contact-sheet.jpg` + `miniatura-vertical.png` / `miniatura-horizontal.png` (`node <ruta>/render.mjs --stills` o `python3 scripts/previsualizar.py --proyecto <ruta>`).
 ```
 
 ---
@@ -113,13 +116,13 @@ PROTOCOLO OBLIGATORIO DE EJECUCIÓN:
      a) **Fuentes Registradas y Origen** (`ID`, `Plataforma`, `URL/Ruta exacta`, `Estado`).
      b) **Estado de Producción Audiovisual** (`Guion`, `Voz`, `Previsualización`, `QA Remotion`, `Render final`).
      c) **Tareas Pendientes Abiertas (`- [ ]`)**.
-     d) **Paquete para NotebookLM (Opcional / Híbrido):** Si el usuario usa NotebookLM por marca, genera o actualiza `Agencia_Principal/contexts/brands/<slug-marca>/notebooklm_sync_bundle.md` con las fuentes y auditorías aisladas de esa única marca.
+     d) **Paquete para NotebookLM (Opcional / Híbrido):** Si el usuario usa NotebookLM por marca, genera o actualiza `Agencia_Principal/contexts/brands/<slug-marca>/notebooklm_sync_bundle.md` ejecutando `python3 Agencia_Principal/scripts/agencia.py marcas bundle-notebooklm <slug-marca>`.
 
 3. AUDITORÍA Y COORDINACIÓN DE VOZ:
    - Evalúa y coordina el motor vocal adecuado según el proyecto:
-     1) **Vía A · Producción Determinista por Escena (ElevenLabs Pool / Edge-TTS / Applio RVC):** Ejecuta `python3 video-studio-2d/scripts/elevenlabs_cli.py estado`, verifica saldo vs. caracteres de `storyboard.json`, o usa `Edge-TTS`/`Applio` en `prepare.py` con marcas `WordBoundary`.
-     2) **Vía B · Audio Extraído de NotebookLM (Conversacional / Documental Largo):** Si se aporta un audio de NotebookLM dentro de `contexts/brands/<slug-marca>/activos/`, normalízalo (`ffmpeg`), extrae timestamps por palabra para `timeline.json`, regístralo en `registro_fuentes_y_estado.md` y sincronízalo con el elenco modular.
-   - Verifica la mezcla sonora obligatoria: `buscar_audio.py --historia "..." --evitar-recientes`, `12–20 micro-SFX/min`, auto-ducking `30–35%` y master EBU R128 (`-18` a `-19 LUFS`, True Peak `< -1.0 dBFS`).
+     1) **Vía A · Producción Determinista por Escena (ElevenLabs Pool / Edge-TTS / Applio RVC):** Ejecuta `python3 video-studio-2d/scripts/elevenlabs_cli.py estado`, verifica saldo vs. caracteres de `storyboard.json`, y corre `python3 <ruta-proyecto>/prepare.py` (`--proveedor auto|elevenlabs|edge-tts`).
+     2) **Vía B · Audio Extraído de NotebookLM (Conversacional / Documental Largo):** Si se aporta un audio de NotebookLM dentro de `contexts/brands/<slug-marca>/activos/`, intégralo con `python3 <ruta-proyecto>/prepare.py --audio-externo <ruta.mp3>` (normalización `ffmpeg` + alineación por escenas/palabras en `timeline.json`), regístralo con `agencia.py marcas registrar-fuente` y verifícalo antes del render final (`renders/qa_audio.json`).
+   - Verifica la mezcla sonora obligatoria: `buscar_audio.py --historia "..." --evitar-recientes`, `12–20 micro-SFX/min`, auto-ducking `30–35%` y master EBU R128 (`-18` a `-19 LUFS`, True Peak `< -1.0 dBFS`, certificado en `renders/qa_audio.json`).
 
 4. CIERRE TRANSACCIONAL:
    - Marca como completadas `[x]` las tareas realizadas en `Agencia_Principal/contexts/brands/<slug-marca>/registro_fuentes_y_estado.md` y registra el avance sin exponer secretos mediante `python3 Agencia_Principal/scripts/cierre.py <id-proyecto> close ...`.

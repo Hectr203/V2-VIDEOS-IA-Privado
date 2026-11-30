@@ -30,7 +30,8 @@ from typing import Any, Dict, List, Optional, Tuple
 API_BASE_URL = "https://api.elevenlabs.io/v1"
 DEFAULT_MIN_CREDITS_THRESHOLD = 500
 DEFAULT_MODEL_ID = "eleven_flash_v2_5"
-DEFAULT_VOICE_ID = "SOYHLrjzK2X1ezoPC6cr"
+DEFAULT_VOICE_ID = "nPczCjzI2devNBz1zQrb"  # Brian - Principal
+SECONDARY_VOICE_ID = "IKne3meq5aSn9XLyUdCD"  # Charlie - Secundaria
 DEFAULT_TIMEOUT_SECONDS = 30
 SUBSCRIPTION_CACHE_TTL_SECONDS = 60.0
 TRANSIENT_COOLDOWN_SECONDS = 120.0
@@ -244,6 +245,10 @@ class ElevenLabsGateway:
             os.getenv("ELEVENLABS_DEFAULT_VOICE_ID", DEFAULT_VOICE_ID).strip()
             or DEFAULT_VOICE_ID
         )
+        self.secondary_voice_id = (
+            os.getenv("ELEVENLABS_SECONDARY_VOICE_ID", SECONDARY_VOICE_ID).strip()
+            or SECONDARY_VOICE_ID
+        )
         self.timeout = (
             timeout
             if timeout is not None
@@ -368,6 +373,7 @@ class ElevenLabsGateway:
                     "min_credits_threshold": self.min_credits_threshold,
                     "default_model": self.default_model,
                     "default_voice_id": self.default_voice_id,
+                    "secondary_voice_id": self.secondary_voice_id,
                     "active_account": None,
                     "accounts": [],
                 }
@@ -396,6 +402,7 @@ class ElevenLabsGateway:
                 "min_credits_threshold": self.min_credits_threshold,
                 "default_model": self.default_model,
                 "default_voice_id": self.default_voice_id,
+                "secondary_voice_id": self.secondary_voice_id,
                 "active_account": active_label,
                 "accounts": public_accounts,
             }
@@ -456,14 +463,23 @@ class ElevenLabsGateway:
         age_es = AGE_ES.get(raw_age, raw_age.replace("_", " ").title() if raw_age != "unknown" else "Sin especificar")
 
         is_default = voice["voice_id"] == self.default_voice_id
+        is_secondary = voice["voice_id"] == self.secondary_voice_id
+        api_free_compatible = category == "premade"
         tags = [p for p in (gender_es, age_es, accent.title() if accent else "", descriptive.title() if descriptive else "") if p and p != "Sin especificar"]
         base_label = f"{name} ({' · '.join(tags)})" if tags else name
-        display_label = f"★ {base_label} [Por Defecto]" if is_default else base_label
+        if is_default:
+            display_label = f"★ {base_label} [Principal]"
+        elif is_secondary:
+            display_label = f"☆ {base_label} [Secundaria]"
+        else:
+            display_label = base_label
 
         return {
             "id": voice["voice_id"],
             "name": name,
             "is_default": is_default,
+            "is_secondary": is_secondary,
+            "api_free_compatible": api_free_compatible,
             "display_label": display_label,
             "gender": gender_es,
             "gender_raw": raw_gender,
@@ -482,6 +498,7 @@ class ElevenLabsGateway:
         age: Optional[str] = None,
         gender: Optional[str] = None,
         search: Optional[str] = None,
+        api_free_only: bool = False,
     ) -> Dict[str, Any]:
         """
         Consulta `/v1/voices` usando la primera cuenta operativa del pool (con failover automático)
@@ -555,9 +572,13 @@ class ElevenLabsGateway:
                     or q in v["age"].lower()
                 ]
 
+            if api_free_only:
+                voices = [v for v in voices if v["api_free_compatible"]]
+
             voices.sort(
                 key=lambda v: (
-                    0 if v["id"] == self.default_voice_id else 1,
+                    0 if v["id"] == self.default_voice_id else (1 if v["id"] == self.secondary_voice_id else 2),
+                    0 if v["api_free_compatible"] else 1,
                     0 if v["age_raw"] == "young" else 1,
                     v["name"].lower(),
                 )
@@ -565,6 +586,7 @@ class ElevenLabsGateway:
             return {
                 "account_used": chosen_label,
                 "default_voice_id": self.default_voice_id,
+                "secondary_voice_id": self.secondary_voice_id,
                 "total": len(voices),
                 "voices": voices,
             }

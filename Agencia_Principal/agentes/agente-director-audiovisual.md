@@ -9,7 +9,7 @@ Dirigir la puesta en escena, el ritmo narrativo, la descomposición plano a plan
 Durante el **Modos 2 y 3 (Producción)**, tras confirmarse la técnica (**2D o 3D**), la plataforma, la duración, el enfoque (orgánico o comercial) y el guion auditado (`>= 80/100`), para dirigir storyboard, ritmo audiovisual, sonido y crítica visual sobre la hoja de contactos.
 
 ## Entradas
-- Guion validado en `studio-shared/mis-temas/preproduccion-<slug>.md` (o `storyboard.json`) y decisiones del protocolo inicial del Modos 2 y 3.
+- Guion validado en `contexts/brands/<marca-activa>/preproduccion-<slug>.md` (o `storyboard.json`) y decisiones del protocolo inicial del Modos 2 y 3.
 - Estudio asignado (`video-studio-2d/` o `video-studio-3d/`), formato (`9:16`, `16:9`, `1:1` o `4:5`) y enfoque (orgánico monetizable vs. comercial).
 - Catálogo compartido de 414 audios e historial anti-repetición (`studio-shared/assets/catalogo_audios.json` y `audio_usage_history.json`).
 - Hojas de contacto (*contact sheets*) de fotogramas intermedios para crítica visual.
@@ -20,7 +20,7 @@ Durante el **Modos 2 y 3 (Producción)**, tras confirmarse la técnica (**2D o 3
   - En **`video-studio-3d/`**: Exigir la metodología PBR del proyecto de *los anillos* (`estilo-estudio-3d-pbr`), variando ángulo/escala cada `3–5 s` (Macro → Corte en Micras / Exploded View → Átomos o Simulación) sin *beauty shots* estáticos.
 - **Dirección de Comerciales (`produccion-comercial-anuncios`):** En formato publicitario (15s/30s/60s), garantizar que el mayor impacto visual ocurra en `0–3 s`, animar el beneficio tangible del producto y diseñar las 3 variantes de apertura para test A/B.
 - **Volumen Ágil de Escenas y Cero Síndrome PowerPoint (MANDATORIO):** Prohibido condensar videos en pocos planos estáticos de 20 s o mantener elementos inmóviles más de `3 s` (`90` frames a 30 fps). Desglosar en escenas ágiles de `6–10 s` (o beats de `3–5 s` en comerciales) con puentes visuales motivados.
-- **Identidad de Cierre:** En canal propio exigir el componente canónico `BrandUnDatoMasCard` (`studio-shared/assets/brand-private/BrandCard.tsx`, paleta `#321c3a` / `#d7f36b` / `#fff4d9`) aislado de subtítulos; en comerciales de terceros usar el *end-card* de la marca cliente.
+- **Identidad de Cierre Condicional:** Activar `ConditionalBrandOutro2D` / `ConditionalBrandOutro3D` (`shared-art/components/BrandCard.tsx`) únicamente con la paleta y logotipo configurados para la marca activa en `Agencia_Principal/contexts/brands/<marca-activa>/`, aislado de subtítulos; en comerciales o marcas externas usar su propio *end-card*.
 - **Curaduría Anti-Repetición basada en Historias + Tríada de Diseño Sonoro Pro (OBLIGATORIO):**
   1. Ejecutar `python3 video-studio-2d/scripts/buscar_audio.py --historia "<sinopsis y tono>" --evitar-recientes` (o su equivalente en `video-studio-3d/scripts/`) y registrar uso con `--registrar-uso` en `studio-shared/assets/audio_usage_history.json`.
   2. Complementar con grabaciones CC0/PDM/CC-BY vía `openverse-audio` (`buscar_openverse.py`) generando `CREDITS.md`.

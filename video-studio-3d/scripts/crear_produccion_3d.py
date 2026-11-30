@@ -53,7 +53,7 @@ def generar_storyboard_plantilla_3d(titulo: str, tema: str) -> dict:
     return {
         "title": titulo,
         "voice_provider": "elevenlabs",
-        "voice_id": "SOYHLrjzK2X1ezoPC6cr",
+        "voice_id": "nPczCjzI2devNBz1zQrb",
         "elevenlabs_model": "eleven_flash_v2_5",
         "voice": "es-MX-JorgeNeural",
         "rate": "+12%",
@@ -173,7 +173,7 @@ async def generate_narration(scene, config, sem):
     cache_dir.mkdir(exist_ok=True)
     cache = cache_dir / f"{{scene['id']}}.json"
     provider = config.get('voice_provider', 'elevenlabs')
-    voice_cfg = config.get('voice_id') or config.get('voice', 'SOYHLrjzK2X1ezoPC6cr')
+    voice_cfg = config.get('voice_id') or config.get('voice', 'nPczCjzI2devNBz1zQrb')
     key = hashlib.sha256(json.dumps([scene['text'], provider, voice_cfg, config.get('rate', '+0%')]).encode()).hexdigest()
     if target.exists() and cache.exists():
         data = json.loads(cache.read_text(encoding="utf-8"))

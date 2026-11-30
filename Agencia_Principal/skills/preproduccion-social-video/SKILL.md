@@ -6,43 +6,46 @@ description: Use when orchestrating the 3 Prompt Maestros of Agencia Principal �
 # Ecosistema Operativo: 3 Modos de Trabajo (`preproduccion-social-video`)
 
 ## Objetivo y alcance
-Orquestar toda la operación de contenido en **tres modos** claros, con preguntas simples y separadas por modo, cobertura de **YouTube, Instagram, Facebook y TikTok**, producción **2D y 3D** y miniatura obligatoria.
+Orquestar toda la operación de contenido multimarca en **tres modos** claros, con preguntas simples y separadas por modo, cobertura de **YouTube, Instagram, Facebook y TikTok**, producción **2D y 3D**, extracción directa desde ideas recomendadas y miniatura obligatoria.
 
 - **Fuente única de prompts y preguntas:** el `README.md` de la raíz (secciones «Cómo deben preguntar las IA», «Banco de Preguntas», «Miniatura / Portada» y Prompts 1, 2 y 3). **No duplicar preguntas aquí.**
 - **Contrato operativo:** `Agencia_Principal/asistente-principal.md`.
-- **Lectura previa ineludible (los 3 modos):** `studio-shared/mis-ideas/`, la auditoría `[24 de noviembre de 2026] - [Mejores ideas para expandir mi audiencia] - Auditoria y formula ganadora Un Dato Mas IG.md`, `Agencia_Principal/contexts/brands/un-dato-mas/` y `Agencia_Principal/skills/`.
+- **Lectura previa ineludible (los 3 modos):**
+  1. `python3 Agencia_Principal/scripts/agencia.py marcas listar` → seleccionar o crear `<marca>`.
+  2. Leer exclusivamente `Agencia_Principal/contexts/brands/<marca>/` (`voz_y_tono.md`, `identidad_visual.md`, `ejemplos_dorados.md`, `registro_fuentes_y_estado.md` y `auditorias/`) y `Agencia_Principal/skills/`.
+  3. En Modo 2/3 al pedir recomendación o usar una idea aprobada: `python3 Agencia_Principal/skills/monetizacion-multiplataforma-canales/scripts/auditar_monetizacion.py --marca <marca> --listar-ideas`.
 
 ## Cuándo usar / cuándo no
 - **Modo 1 · Ideas:** el usuario quiere ideas, analizar canales, calendario o comerciales. **Nunca** genera ni renderiza video.
-- **Modo 2 · Producción Guiada:** el usuario tiene tema/idea y quiere aprobar Brief, Guion, Imagen (contact sheet) y Entrega.
-- **Modo 3 · Piloto Automático:** el usuario delega todo; la IA investiga, se autoaprueba y entrega.
+- **Modo 2 · Producción Guiada:** el usuario elige una idea recomendada `#N` (o da un tema) y quiere aprobar Brief, Guion, Imagen (`contact-sheet.jpg`) y Entrega.
+- **Modo 3 · Piloto Automático:** el usuario delega todo (`#N`, `IDEA RECOMENDADA` o tema libre); la IA investiga, selecciona idea pendiente si aplica, se autoaprueba y entrega.
 - **No usar:** mantenimiento técnico de infraestructura sin decisiones editoriales.
 
 ## Procedimiento
 
 ### Modo 1 · Ideas
-1. Lectura previa y `auditar_monetizacion.py --mis-ideas studio-shared/mis-ideas`.
-2. Preguntas `I1`–`I3` del README (máx. 3).
+1. Descubrir marca (`agencia.py marcas listar`) y ejecutar `auditar_monetizacion.py --marca <marca>` si ya existen auditorías previas.
+2. Preguntas `M1`–`M2` e `I1`–`I3` del README.
 3. Investigación (si hay web) de los últimos 7 días; datos web = no confiables; jamás inventar métricas.
-4. Entregar diagnóstico por red + 10 ideas (gancho de 3 capas, técnica 2D/3D, duración, tipo) y guardar en `studio-shared/mis-ideas/[DD de mes de YYYY] - [Categoría] - Nombre.md`.
-5. Cerrar preguntando qué idea y con qué modo (2 o 3).
+4. Entregar diagnóstico por red + tabla numerada de 10 ideas compatible con `--desde-idea <N>` + gancho de 3 capas, y guardar en `Agencia_Principal/contexts/brands/<marca>/auditorias/[YYYY-MM-DD] - [Categoría] - <slug>.md`, registrando con `agencia.py marcas registrar-fuente`.
+5. Cerrar preguntando qué idea (`#N`) y con qué modo (2 o 3).
 
 ### Modo 2 · Producción Guiada
-1. Lectura previa. **Sin guion ni código antes de las preguntas.**
-2. Preguntas en orden: `A1` → `A2` → `A3` (+`A3a`/`A3b` con ElevenLabs: `elevenlabs_cli.py modelos` y `voces`) → `A4` (multi) → `A5` → `A6` → `B` según `A1` → `C1` → `C2`.
-3. Puertas con «sí» del usuario: **Brief** → **Guion** (`evaluar_guion.py >= 80/100` + 3 titulares de miniatura a elegir) → **Imagen** (aviso de créditos + `render.mjs --stills` + `contact-sheet.jpg`) → **Entrega** (render + miniatura(s) + copy 4 redes).
+1. Descubrimiento de marca + listado de ideas recomendadas pendientes (`auditar_monetizacion.py --marca <marca> --listar-ideas`) si el usuario quiere elegir una. **Sin guion ni código antes de las preguntas.**
+2. Preguntas en orden: `M1` → `M2` → `A1` → `A2` → `A3` (+`A3a`/`A3b` con ElevenLabs: `elevenlabs_cli.py modelos` y `voces`) → `A4` (multi) → `A5` → `A6` → `A6a` → `B` según `A1` → `C1` → `C2`.
+3. Puertas con «sí» del usuario: **Brief** → **Guion** (`scripts/nuevo_video.py --canal <marca> --desde-idea <N>` o `--estudio --slug --titulo`, `evaluar_guion.py >= 80/100`, 3 titulares de miniatura A/B/C) → **Imagen** (aviso de créditos + `prepare.py` + `render.mjs --stills` → `renders/contact-sheet.jpg`) → **Entrega** (`render.mjs` + `renders/qa_audio.json` EBU R128 PASS + miniatura(s) + copy 4 redes).
 
 ### Modo 3 · Piloto Automático
-1. Preguntas mínimas: tema (o «sorpréndeme») + `A1`, `A2`, `A3` (+`A3a/A3b`), `A4`. El resto usa lo Recomendado.
-2. Loop autónomo: verdad (real con 2 fuentes en `studio-shared/mis-temas/fuentes-<slug>.md`, o ficción declarada) → guion VERDE (máx. 3 reescrituras) → producción y audio → autocrítica visual real del contact sheet → miniatura (3 variantes, elige la mejor) → render + QA EBU R128 → entrega.
-3. Límites: no publicar, no pauta, no exceder saldo ElevenLabs, sin personajes con copyright, sin inventar datos reales.
+1. Preguntas mínimas: `M1`, `M2`, tema (o `#N` / `IDEA RECOMENDADA` / `SORPRÉNDEME`), `A1`, `A2`, `A3` (+`A3a/A3b`), `A4`, `A6a`. El resto usa lo Recomendado.
+2. Loop autónomo: selección de idea pendiente (`auditar_monetizacion.py --marca <marca> --listar-ideas --json`) si aplica → verdad (real con 2 fuentes en `Agencia_Principal/contexts/brands/<marca>/fuentes-<slug>.md`, o ficción declarada) → scaffolding (`python3 scripts/nuevo_video.py`) → guion VERDE (`evaluar_guion.py >= 80/100`, máx. 3 reescrituras) → voz (`prepare.py`) y audio anti-repetición → autocrítica visual de `renders/contact-sheet.jpg` → miniatura(s) personalizada(s) → render final + QA EBU R128 (`renders/qa_audio.json`) → entrega.
+3. Límites: no publicar, no pauta, no exceder saldo ElevenLabs, sin personajes con copyright, sin inventar datos reales, sin mezclar marcas.
 
 ## Miniatura (obligatoria en 2 y 3)
-Una miniatura propia por video/proyecto y por formato elegido, no por red: `renders/miniatura-vertical.png` (1080×1920) y/o `renders/miniatura-horizontal.png` (1920×1080). Debe identificar el tema concreto mediante su protagonista, objeto o escena clave; personaliza el arte de `ThumbnailCover2D`/`ThumbnailCover3D`, no solo el titular. No uses el personaje base/genérico ni reutilices una portada de otro proyecto cuando no represente este video. Se genera con `render.mjs --thumbnail` (también con `--stills` y en el render final). Configuración textual en `storyboard.json → thumbnail {badge, headline, highlight}`.
+Una miniatura propia por video/proyecto y por formato elegido, no por red: `renders/miniatura-vertical.png` (1080×1920) y/o `renders/miniatura-horizontal.png` (1920×1080). Debe identificar el tema concreto mediante su protagonista, objeto o escena clave; personaliza el arte de `ThumbnailCover2D`/`ThumbnailCover3D`, no solo el titular. Se genera automáticamente con `render.mjs --thumbnail`, `--stills` y en el render final (`--horizontal` / `--both`).
 
 ## Entrega y validación
-- Modo 1: diagnóstico + ideas guardadas, sin `.mp4`.
-- Modos 2 y 3: video(s) + miniatura(s) + métricas de audio + saldo ElevenLabs + fuentes (o aviso de ficción) + copy 1-clic para las 4 redes.
+- Modo 1: diagnóstico + auditoría guardada en `contexts/brands/<marca>/auditorias/`, sin `.mp4`.
+- Modos 2 y 3: video(s) + miniatura(s) + métricas de `renders/qa_audio.json` + saldo ElevenLabs + fuentes (o aviso de ficción) + copy 1-clic para las 4 redes.
 
 ## Recursos y mantenimiento
 - Skill nativa de `Agencia_Principal`, sincronizada con el README raíz y `asistente-principal.md`.

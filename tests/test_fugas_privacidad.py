@@ -146,6 +146,14 @@ class TestFugasPrivacidad(unittest.TestCase):
             [],
         )
 
+    def test_bloquea_identificadores_marcas_personales_en_publico(self):
+        fake_brand = "Un " + "Dato Más"
+        fake_comp = "Brand" + "UnDatoMasCard"
+        diff_brand = "@@ -0,0 +1 @@\n+TITULO='" + fake_brand + "'\n"
+        diff_comp = "@@ -0,0 +1 @@\n+import {" + fake_comp + "} from './BrandCard';\n"
+        self.assertTrue(auditar_rutas_y_contenido(["README.md"], {"README.md": diff_brand}))
+        self.assertTrue(auditar_rutas_y_contenido(["Agencia_Principal/agentes/redes-sociales.md"], {"Agencia_Principal/agentes/redes-sociales.md": diff_comp}))
+
 
 class TestValidarEstructuraProjects(unittest.TestCase):
     def test_validar_estructura_real_2d_y_3d(self):

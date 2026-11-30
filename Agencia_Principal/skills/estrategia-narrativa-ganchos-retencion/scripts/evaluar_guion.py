@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Evaluador predictivo de guiones, ganchos (0-3s), ritmo y atractivo temático
-para videos de entretenimiento educativo y storytelling (Un Dato Más / Agencia Principal).
+para videos de entretenimiento educativo y storytelling (Agencia Principal Multimarca).
 
 Uso:
   python3 evaluar_guion.py --storyboard path/to/storyboard.json
@@ -89,18 +89,23 @@ def evaluar_gancho(texto: str) -> tuple[int, list[str], list[str]]:
     return max(0, min(100, score)), fortalezas, mejoras
 
 
+def _texto_escena(sc: dict) -> str:
+    """Devuelve el texto hablado de la escena, soportando 'text' y 'dialogue'."""
+    return str(sc.get("text") or sc.get("dialogue") or "")
+
+
 def evaluar_storyboard(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     scenes = data.get("scenes", [])
     if not scenes:
         raise ValueError("El storyboard no contiene escenas.")
 
-    hook_text = scenes[0].get("text", "")
+    hook_text = _texto_escena(scenes[0])
     hook_score, hook_ok, hook_fix = evaluar_gancho(hook_text)
 
     # Ritmo y anti-aburrimiento
     num_scenes = len(scenes)
-    word_counts = [len(re.findall(r"[a-zA-ZáéíóúñüÁÉÍÓÚÑÜ0-9]+", sc.get("text", ""))) for sc in scenes]
+    word_counts = [len(re.findall(r"[a-zA-ZáéíóúñüÁÉÍÓÚÑÜ0-9]+", _texto_escena(sc))) for sc in scenes]
     total_words = sum(word_counts)
     est_seconds = total_words / 2.75  # ~165 WPM hablado natural
     avg_sec_per_scene = est_seconds / max(1, num_scenes)
@@ -122,7 +127,7 @@ def evaluar_storyboard(path: Path) -> dict:
     body_scenes = scenes[1:-1] if len(scenes) > 2 else scenes[1:]
     rehook_hits = sum(
         1 for sc in body_scenes
-        if any(c in sc.get("text", "").lower() for c in CONECTORES_REHOOK)
+        if any(c in _texto_escena(sc).lower() for c in CONECTORES_REHOOK)
     )
     rehook_ratio = rehook_hits / max(1, len(body_scenes))
     if rehook_ratio >= 0.45:
@@ -134,10 +139,10 @@ def evaluar_storyboard(path: Path) -> dict:
     ritmo_score = max(0, min(100, ritmo_score))
 
     # Entretenimiento, emoción y atractivo general (Broad Appeal)
-    full_text = " ".join(sc.get("text", "") for sc in scenes).lower()
+    full_text = " ".join(_texto_escena(sc) for sc in scenes).lower()
     emo_hits = [w for w in PALABRAS_EMOCION_HUMOR if w in full_text]
     cur_hits = [w for w in GATILLOS_CURIOSIDAD if w in full_text]
-    palettes = {sc.get("palette", "default") for sc in scenes}
+    palettes = {sc.get("palette") or sc.get("backdrop") or sc.get("visual_style") or "default" for sc in scenes}
 
     ent_score = 52
     ent_ok, ent_fix = [], []
@@ -159,7 +164,7 @@ def evaluar_storyboard(path: Path) -> dict:
         ent_ok.append(f"Variedad atmosférica visual ({len(palettes)} paletas escénicas).")
 
     # Cierre participativo (pregunta en última escena)
-    last_text = scenes[-1].get("text", "")
+    last_text = _texto_escena(scenes[-1])
     if "?" in last_text or "¿" in last_text or "comenta" in last_text.lower() or "cuéntanos" in last_text.lower():
         ent_score += 6
         ent_ok.append("Cierre conversacional que incentiva comentarios y retención.")

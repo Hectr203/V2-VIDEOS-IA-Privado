@@ -51,7 +51,7 @@ Convertir la infraestructura de la productora audiovisual (`video-studio-2d` y `
 - **`4–15 s` · Costo Oculto del Problema:** Simulación de desgaste, pérdida de tiempo o dinero.
 - **`15–38 s` · Ingeniería / Historia del Mecanismo:** Secuencia cinemática de ensamblaje, capas microscópicas o narrativa de transformación.
 - **`38–50 s` · Prueba de Estrés / Resultados Verificables:** Comparativa de durabilidad, eficiencia o casos documentados.
-- **`50–60 s` · Oferta, Urgencia Honesta y Cierre de Marca:** *End-card* con logo de cliente, URL o botón de acción (sin usar `BrandUnDatoMasCard` cuando sea para marca externa).
+- **`50–60 s` · Oferta, Urgencia Honesta y Cierre de Marca:** *End-card* condicional (`ConditionalBrandOutro2D` / `ConditionalBrandOutro3D`) parametrizado con el logo y paleta de `Agencia_Principal/contexts/brands/<marca>/`.
 
 ### 3. Reglas de Retención y Pruebas A/B para Comerciales
 1. **Regla de los 3 Ganchos Modulares:** Entregar siempre **3 aperturas alternativas (0–3 s)** para el mismo cuerpo del comercial (1 de dolor/fricción, 1 contraintuitiva/curiosidad y 1 de demostración macro instantánea) para pruebas A/B en Meta/TikTok/YouTube Ads.

@@ -30,10 +30,10 @@ AVAILABLE_VOICE_PROVIDERS = [
         "provider": "elevenlabs",
         "name": "ElevenLabs (Gateway Multi-Cuenta)",
         "voices": [
-            {"id": "SOYHLrjzK2X1ezoPC6cr", "name": "★ Voz Oficial Por Defecto (SOYHLrjzK2X1ezoPC6cr)", "gender": "Male"},
+            {"id": "nPczCjzI2devNBz1zQrb", "name": "★ Brian [Principal] (Varón Sabio y Cálido)", "gender": "Male"},
+            {"id": "IKne3meq5aSn9XLyUdCD", "name": "☆ Charlie [Secundaria] (Varón Casual y Natural)", "gender": "Male"},
             {"id": "pNInz6obpgDQGcFmaJgB", "name": "Adam (Narrador Profundo)", "gender": "Male"},
             {"id": "TX3LPaxmHKxFdv7VOQHJ", "name": "Liam (Varón Dinámico - Creador)", "gender": "Male"},
-            {"id": "nPczCjzI2devNBz1zQrb", "name": "Brian (Varón Sabio y Cálido)", "gender": "Male"},
             {"id": "21m00Tcm4TlvDq8ikWAM", "name": "Rachel (Storytelling)", "gender": "Female"}
         ]
     },
