@@ -176,7 +176,7 @@ node render.mjs --horizontal --draft
 
 ### Uso del Catálogo Compartido (`shared-art/`)
 
-Los proyectos pueden importar utilidades matemáticas y rigs prediseñados desde [`video-studio/shared-art`](file:///mnt/nvme/V2-VIDEOS-IA/video-studio/shared-art):
+Los proyectos pueden importar utilidades matemáticas y rigs prediseñados desde [`video-studio-2d/shared-art`](../../video-studio-2d/shared-art):
 
 ```typescript
 // En src/Film.tsx o src/art.tsx:
@@ -199,7 +199,7 @@ import {
 
 ## 5. Soporte Multiformato Reactivo (9:16 y 16:9)
 
-En [`src/Film.tsx`](file:///mnt/nvme/V2-VIDEOS-IA/video-studio/projects/la-ciencia-del-helado/src/Film.tsx#L12-L35), la composición recibe la prop `aspectRatio`:
+En `src/Film.tsx` (referencia del generador en [`crear_produccion_2d.py`](../../video-studio-2d/scripts/crear_produccion_2d.py)), la composición recibe la prop `aspectRatio`:
 
 ```tsx
 export interface FilmProps {
@@ -217,27 +217,23 @@ export const Film: React.FC<FilmProps> = ({ aspectRatio = '9:16' }) => {
 };
 ```
 
-En [`src/index.tsx`](file:///mnt/nvme/V2-VIDEOS-IA/video-studio/projects/la-ciencia-del-helado/src/index.tsx#L10-L28), se registran ambas composiciones:
+En `src/index.tsx`, se registran ambas composiciones:
 * `<Composition id="<id>" width={1080} height={1920} defaultProps={{ aspectRatio: '9:16' }} />`
 * `<Composition id="<id>-16x9" width={1920} height={1080} defaultProps={{ aspectRatio: '16:9' }} />`
 
-El script [`render.mjs`](file:///mnt/nvme/V2-VIDEOS-IA/video-studio/projects/la-ciencia-del-helado/render.mjs) detecta automáticamente cuál empaquetar según las banderas CLI sin necesidad de recompilar dependencias.
+El script `render.mjs` (orquestado desde [`nuevo_video.py`](../../scripts/nuevo_video.py)) detecta automáticamente cuál empaquetar según las banderas CLI sin necesidad de recompilar dependencias.
 
 ---
 
-## 6. Panel Web de Control (Dashboard)
+## 6. Panel Web de Control / API Local
 
-El estudio cuenta con una interfaz gráfica para visualizar y gestionar proyectos:
+El estudio cuenta con backend FastAPI para visualizar y gestionar proyectos:
 
-1. **Pestaña "Proyectos 2D" en el Frontend**:
-   * Muestra la tarjeta de cada proyecto con su portada interactiva (`contact-sheet.jpg`).
-   * Al hacer clic en la portada, se abre el **Modal Lightbox** con zoom y descarga en alta definición.
-   * Indicadores de estado en tiempo real para variantes **Vertical 9:16** y **Horizontal 16:9** (mostrando tamaño en MB de cada video generado).
-   * Botón de reproducción adaptativa (`VideoPlayerModal.tsx`) que encuadra perfectamente videos verticales u horizontales sin distorsión.
-   * Modal de render interactivo para disparar renders en segundo plano.
-   * Botón "Nuevo Proyecto 2D" para crear carpetas autónomas vía formulario web.
+1. **Gestión de Proyectos 2D**:
+   * Cada proyecto incluye `renders/contact-sheet.jpg` y variantes **Vertical 9:16** y **Horizontal 16:9** en `renders/`.
+   * Creación estandarizada mediante `python3 scripts/nuevo_video.py --estudio 2d --canal <marca> --slug <slug> --titulo "<Título>"`.
 
-2. **Endpoints de la API FastAPI ([`main.py`](file:///mnt/nvme/V2-VIDEOS-IA/video-studio/backend/main.py#L180-L280))**:
+2. **Endpoints de la API FastAPI ([`main.py`](../../video-studio-2d/backend/main.py))**:
    * `GET /api/v2/projects`: Escaneo JSON de proyectos, metadatos, hojas de contacto y videos.
    * `POST /api/v2/projects`: Ejecución del scaffolding CLI.
    * `POST /api/v2/projects/{project_id}/render`: Lanzamiento de renders en background (`vertical`, `horizontal` o `both`).
@@ -249,8 +245,8 @@ El estudio cuenta con una interfaz gráfica para visualizar y gestionar proyecto
 ### P: ¿Dónde se deben ejecutar los comandos de render?
 > **R:** Puedes ejecutarlos directamente dentro de la carpeta del proyecto (`cd video-studio/projects/<slug> && node render.mjs`) o desde la raíz del repositorio (`node video-studio/projects/<slug>/render.mjs`). Ambos detectan las rutas relativas automáticamente.
 
-### P: ¿Por qué Pyright o el IDE daban errores de `Cannot find module services.*`?
-> **R:** El proyecto usa `pyrightconfig.json` y `.vscode/settings.json` en la raíz con `"extraPaths": ["video-studio/backend"]`. Asegúrate de que el intérprete seleccionado sea `video-studio/backend/.venv/bin/python`.
+### P: ¿Por qué Pyright, Pyrefly o el IDE daban errores de `Cannot find module`?
+> **R:** El proyecto usa `pyrightconfig.json` y `.vscode/settings.json` en la raíz con `"extraPaths"` apuntando a `Agencia_Principal/scripts`, `scripts`, `video-studio-2d/backend` y `video-studio-3d/backend`. Asegúrate de que el intérprete seleccionado sea `video-studio-2d/backend/.venv/bin/python`.
 
 ### P: ¿Qué hacer si falta un módulo de TypeScript en `src/`?
 > **R:** Los `tsconfig.json` de cada proyecto están enlazados a `video-studio/remotion/node_modules`. No instales `node_modules` independientes en cada proyecto; el compilador resuelve automáticamente desde `remotion/node_modules`. Ejecuta `npx tsc -p video-studio/tsconfig.json --noEmit` para verificar tipado.

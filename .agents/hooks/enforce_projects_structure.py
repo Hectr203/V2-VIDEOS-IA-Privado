@@ -24,9 +24,10 @@ PERMITTED_ROOT_FILES = {
 }
 
 FECHA_PATTERN = re.compile(
-    r"^\d{1,2} de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de \d{4}$",
+    r"^(?:\d{1,2} de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de \d{4}|\d{4}-\d{2}-\d{2})$",
     re.IGNORECASE,
 )
+CANAL_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$", re.IGNORECASE)
 
 
 def inspeccionar_path(target_path_str: str) -> tuple[bool, str]:
@@ -62,15 +63,28 @@ def inspeccionar_path(target_path_str: str) -> tuple[bool, str]:
     if primer_segmento in PERMITTED_ROOT_FILES:
         return True, ""
 
-    if not FECHA_PATTERN.match(primer_segmento):
-        return (
-            False,
-            f"Intento de acceso o escritura en la raíz de projects no permitido: '{primer_segmento}'. "
-            f"Todo proyecto debe guardarse forzosamente dentro de su carpeta de fecha "
-            f"('{matched_studio}/projects/<DD de mes de YYYY>/<slug>/').",
-        )
+    # Soporte para estructura heredada: projects/<fecha>/<slug>/
+    if FECHA_PATTERN.match(primer_segmento):
+        return True, ""
 
-    return True, ""
+    # Soporte para estructura por canal: projects/<canal>/<fecha>/<slug>/
+    if CANAL_PATTERN.match(primer_segmento):
+        if len(parts) >= 2:
+            segundo_segmento = parts[1]
+            if not FECHA_PATTERN.match(segundo_segmento):
+                return (
+                    False,
+                    f"Intento de acceso en canal '{primer_segmento}' sin subcarpeta de fecha válida: '{segundo_segmento}'. "
+                    f"Estructura obligatoria: '{matched_studio}/projects/<canal>/<YYYY-MM-DD>/<slug>/'.",
+                )
+        return True, ""
+
+    return (
+        False,
+        f"Intento de acceso o escritura en la raíz de projects no permitido: '{primer_segmento}'. "
+        f"Todo proyecto debe guardarse dentro de una carpeta de canal ('{matched_studio}/projects/<canal>/<YYYY-MM-DD>/<slug>/') "
+        f"o en una carpeta de fecha válida.",
+    )
 
 
 def handle_pre_tool_use(payload: dict) -> dict:
@@ -106,11 +120,16 @@ def handle_post_tool_use(payload: dict) -> dict:
                 nombre = item.name
                 if nombre in PERMITTED_ROOT_FILES:
                     continue
-                if item.is_symlink() or item.is_file() or not FECHA_PATTERN.match(nombre):
+                if item.is_symlink() or item.is_file():
                     if item.is_symlink():
                         item.unlink()
                     print(
-                        f"[AVISO HOOK] Se detectó y corrigió un elemento no permitido en {proj_dir}: {nombre}",
+                        f"[AVISO HOOK] Se detectó y corrigió un archivo o symlink no permitido en la raíz de {proj_dir}: {nombre}",
+                        file=sys.stderr,
+                    )
+                elif not (FECHA_PATTERN.match(nombre) or CANAL_PATTERN.match(nombre)):
+                    print(
+                        f"[AVISO HOOK] Se detectó una carpeta no permitida en {proj_dir}: {nombre}",
                         file=sys.stderr,
                     )
     return {}

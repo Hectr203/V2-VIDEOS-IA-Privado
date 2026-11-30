@@ -1,9 +1,13 @@
 {
-  "venvPath": "video-studio/backend",
+  "venvPath": "video-studio-2d/backend",
   "venv": ".venv",
   "extraPaths": [
-    "video-studio/backend",
-    "video-studio/backend/.venv/lib/python3.12/site-packages",
-    "/home/hector/.local/lib/python3.12/site-packages"
+    "Agencia_Principal/scripts",
+    "scripts",
+    "video-studio-2d/backend",
+    "video-studio-2d/scripts",
+    "video-studio-3d/backend",
+    "video-studio-3d/scripts",
+    "video-studio-2d/backend/.venv/lib/python3.12/site-packages"
   ]
 }

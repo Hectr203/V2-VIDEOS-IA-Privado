@@ -19,12 +19,12 @@ Para cualquier temática (ciencia, inteligencia artificial, tecnología, econom�
 - **Modelado de sistemas**: En lugar de texto estático, representar los procesos con metáforas mecánicas o biológicas activas (ej. cerraduras y llaves para interacciones moleculares o permisos; redes neuronales con pulsos eléctricos luminosos para procesamiento de datos; órganos o sistemas con ritmos acelerados o desacelerados).
 - **Animaciones matemáticas reactivas**: Toda oscilación o movimiento continuo debe emplear funciones deterministas basadas en el frame actual (`f`): `wave()`, `ease()`, `mix()`, `clamp()`, `seeded()`.
 
-## 3. Arquitectura y Organización por Fecha de Creación
-Para evitar la dispersión de archivos y mantener el orden histórico cuando se acumulan decenas o cientos de producciones, **los proyectos se organizan cronológicamente dentro de carpetas por fecha de creación**:
-`video-studio-2d/projects/<DD de mes de YYYY>/<slug>/`
-*(Ejemplo: `video-studio-2d/projects/25 de octubre de 2026/efectos-drogas-jovenes-2d/`)*
+## 3. Arquitectura y Organización por Canal/Empresa y Fecha de Creación
+Para evitar la dispersión de archivos y mantener el aislamiento multimarca y el orden histórico, **todo nuevo proyecto debe crearse mediante `scripts/nuevo_video.py` dentro de su carpeta por marca y fecha**:
+`video-studio-2d/projects/<canal-o-empresa>/<YYYY-MM-DD>/<slug>/`
+*(Ejemplo: `video-studio-2d/projects/mi-canal/2026-11-29/mi-video-2d/`)*
 
-**Queda estrictamente prohibido guardar proyectos, archivos o enlaces simbólicos en la raíz de `video-studio-2d/projects/`. Todo proyecto debe residir forzosamente dentro de su carpeta de fecha de creación (`video-studio-2d/projects/<DD de mes de YYYY>/<slug>/`) para evitar cualquier duplicidad.** Esta regla es validada automáticamente mediante un hook de ciclo de vida.
+**Queda estrictamente prohibido guardar proyectos, archivos o enlaces simbólicos en la raíz de `video-studio-2d/projects/`.** Esta regla es validada automáticamente mediante un hook de ciclo de vida (`.agents/hooks/enforce_projects_structure.py`).
 
 Estructura canónica de cada proyecto:
 1. `project.json`: Metadatos del proyecto (título, descripción, resolución, versión, autor).
@@ -94,7 +94,7 @@ Todo proyecto canónico debe admitir composiciones verticales (9:16) y horizonta
 
 ## 8. Documentación Técnica de Referencia
 Para consultar el manual operativo completo de agentes, convenciones de paths y anti-alucinación, leer:
-- Documento maestro: [`docs/GUIA_COMPLETA_PRODUCCION_2D.md`](../../docs/GUIA_COMPLETA_PRODUCCION_2D.md)
+- Documento maestro: [`docs/GUIA_COMPLETA_PRODUCCION_2D.md`](../docs/GUIA_COMPLETA_PRODUCCION_2D.md)
 - Catálogo de Audios: [`studio-shared/assets/GUIA_CATALOGO_AUDIOS.md`](../../studio-shared/assets/GUIA_CATALOGO_AUDIOS.md)
 - Manual de agentes en la raíz: [`README.md`](../../README.md)
 - Suite oficial de habilidades Remotion: [`GUIA-REMOTION-DEV-SKILLS.md`](../skills/remotion-dev-skills/GUIA-REMOTION-DEV-SKILLS.md)

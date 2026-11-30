@@ -65,7 +65,7 @@ const ProceduralStudioEnvironment: React.FC<{
   // Construcción síncrona en useMemo para que el frame 0 en render headless ya tenga reflejos PBR
   const envRT = useMemo(() => {
     gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = 1.24 * exposure;
+    gl.toneMappingExposure = 0.94 * exposure;
     return buildStudioSoftboxEnv(gl);
   }, [gl, exposure]);
 
@@ -106,8 +106,13 @@ export interface StudioStage3DProps {
   cameraPosition?: [number, number, number];
   cameraLookAt?: [number, number, number];
   fov?: number;
+  bgTopColor?: string;
+  bgBottomColor?: string;
   bgGlowColor?: string;
   bgGlowOpacity?: number;
+  fogColor?: string;
+  fogNear?: number;
+  fogFar?: number;
   lightScale?: number;
   exposure?: number;
   environmentIntensity?: number;
@@ -115,8 +120,8 @@ export interface StudioStage3DProps {
 }
 
 /**
- * Escenario 3D PBR de estudio sobre fondo obsidiana (#050507) con halo cálido posterior
- * e iluminación física determinista cuadro a cuadro.
+ * Escenario 3D PBR de estudio con fondo cromático dinámico (gradiente configurable),
+ * niebla opcional para profundidad cinematográfica e iluminación física determinista cuadro a cuadro.
  */
 export const StudioStage3D: React.FC<StudioStage3DProps> = ({
   width,
@@ -124,21 +129,36 @@ export const StudioStage3D: React.FC<StudioStage3DProps> = ({
   cameraPosition = [0, 1.4, 5.8],
   cameraLookAt = [0, 0, 0],
   fov = 38,
+  bgTopColor = '#050507',
+  bgBottomColor = '#050507',
   bgGlowColor = '#d97706',
   bgGlowOpacity = 0.2,
+  fogColor,
+  fogNear = 7,
+  fogFar = 20,
   lightScale = 1,
   exposure = 1,
   environmentIntensity = 1,
   children,
 }) => {
   return (
-    <div style={{position: 'absolute', inset: 0, background: '#050507', overflow: 'hidden'}}>
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        background:
+          bgTopColor === bgBottomColor
+            ? bgTopColor
+            : `linear-gradient(180deg, ${bgTopColor} 0%, ${bgBottomColor} 100%)`,
+        overflow: 'hidden',
+      }}
+    >
       {/* Halo atmosférico suave detrás del objeto héroe */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          background: `radial-gradient(circle at 50% 50%, ${bgGlowColor} 0%, transparent 58%)`,
+          background: `radial-gradient(circle at 50% 45%, ${bgGlowColor} 0%, transparent 62%)`,
           opacity: bgGlowOpacity,
           pointerEvents: 'none',
         }}
@@ -150,6 +170,7 @@ export const StudioStage3D: React.FC<StudioStage3DProps> = ({
         camera={{position: cameraPosition, fov, near: 0.1, far: 100}}
         gl={{antialias: true, alpha: true}}
       >
+        {fogColor && <fog attach="fog" args={[fogColor, fogNear, fogFar]} />}
         <ProceduralStudioEnvironment
           camPos={cameraPosition}
           lookAt={cameraLookAt}

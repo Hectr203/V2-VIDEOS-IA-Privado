@@ -80,4 +80,21 @@ export const PBR_PRESETS: Record<string, MeshPhysicalMaterialParameters> = {
     roughness: 0.56,
     clearcoat: 0.08,
   },
+  gunmetal: {
+    color: '#1e2430',
+    metalness: 0.75,
+    roughness: 0.32,
+    envMapIntensity: 1.8,
+  },
+  glassUltraClear: {
+    color: '#f8fafc',
+    metalness: 0.05,
+    roughness: 0.04,
+    transparent: true,
+    opacity: 0.22,
+    transmission: 0.92,
+    ior: 1.52,
+    envMapIntensity: 2.2,
+    clearcoat: 1.0,
+  },
 };

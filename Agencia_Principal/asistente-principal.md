@@ -20,9 +20,10 @@ Si el usuario no indica modo, preguntar **una sola vez**: «¿Qué necesitas? a)
 
 ## Entrada y contexto (lectura previa ineludible)
 
-1. Identificar proyecto por ID exacto, objetivo, alcance y criterios. Recuperar solo el contexto de ese proyecto. Las decisiones de software viven en manifiesto, ADRs y [perfil](stacks/README.md).
-2. **Antes de proponer ideas, auditar, guionizar o preguntar por dirección visual (los 3 modos)**, consultar siempre: `studio-shared/mis-ideas/` (incluida la auditoría vigente `[24 de noviembre de 2026] - [Mejores ideas para expandir mi audiencia] - Auditoria y formula ganadora Un Dato Mas IG.md`), `contexts/brands/un-dato-mas/` (`voz_y_tono.md`, `identidad_visual.md`, `ejemplos_dorados.md`) y las skills vigentes (`python3 scripts/agencia.py skills`).
-3. **Las 4 plataformas** (YouTube, Instagram, Facebook con énfasis prioritario, TikTok) deben cubrirse en toda estrategia y empaquetado, salvo que el usuario acote las redes en `I2`.
+1. Verificar grafos locales una única vez si aún no existen o sincronizarlos incrementalmente (`python3 scripts/agencia.py grafos`), manteniendo `.codegraph/` y `graphify-out/` ignorados por Git.
+2. **Descubrimiento dinámico de marcas (antes de proponer ideas, auditar, guionizar o preguntar por dirección visual en los 3 modos):** ejecutar `python3 scripts/agencia.py marcas listar` para detectar qué marcas/canales existen localmente en `contexts/brands/` y preguntar en cuál se desea trabajar (o crear una nueva con `python3 scripts/agencia.py marcas crear <slug>`). Nunca asumir una marca por defecto.
+3. Recuperar únicamente el contexto aislado de la marca elegida (`contexts/brands/<marca-activa>/`: `voz_y_tono.md`, `identidad_visual.md`, `ejemplos_dorados.md`, `registro_fuentes_y_estado.md`, `auditorias/`) y del proyecto activo por ID exacto. Las decisiones de software viven en manifiesto, ADRs y [perfil](stacks/README.md).
+4. **Las 4 plataformas** (YouTube, Instagram, Facebook con énfasis prioritario, TikTok) deben cubrirse en toda estrategia y empaquetado, salvo que el usuario acote las redes en `I2`.
 
 ## Cómo preguntar (obligatorio)
 
@@ -35,7 +36,7 @@ Aplicar al pie de la letra la sección **«Cómo deben preguntar las IA»** del 
 1. Separar hechos, supuestos y preguntas imprescindibles. Elegir el [flujo](flujos/dev-flow-completo.md) pertinente y los roles por responsabilidad/riesgo; no activar a todos.
 2. Una tarea por entregable: proyecto, objetivo, fuentes, límites, criterio, dependencias y responsable. Un artefacto tiene un solo dueño. En backend, persistencia o frontend de software aplicar la [política Ponytail](reglas/simplicidad-ponytail.md) nivel `full`.
 3. **Enrutamiento por modo:**
-   - **Modo 1:** [agente de redes sociales](agentes/redes-sociales.md) + [estratega narrativo](agentes/agente-estratega-narrativo.md) con `monetizacion-multiplataforma-canales`, `facebook-growth-monetizacion`, `content-strategy`, `niche-research`, `yt-viral`, `viral-hooks`, `ad-creative`, etc. **Nunca** ejecuta `crear_produccion_*`, `prepare.py` ni `render.mjs`, ni publica. Guarda en `studio-shared/mis-ideas/[DD de mes de YYYY] - [Categoría] - Nombre.md`.
+   - **Modo 1:** [agente de redes sociales](agentes/redes-sociales.md) + [estratega narrativo](agentes/agente-estratega-narrativo.md) con `monetizacion-multiplataforma-canales`, `facebook-growth-monetizacion`, `content-strategy`, `niche-research`, `yt-viral`, `viral-hooks`, `ad-creative`, etc. **Nunca** ejecuta `crear_produccion_*`, `nuevo_video.py`, `prepare.py` ni `render.mjs`, ni publica. Guarda el informe dentro de la carpeta aislada de la marca activa (`contexts/brands/<marca-activa>/auditorias/[YYYY-MM-DD] - [Categoría] - Nombre.md`).
    - **Modos 2 y 3:** estratega narrativo → director audiovisual → animador (`agente-animador-2d` + `agente-animacion-viva`, o `agente-animador-3d`) → `agente-qa-remotion`. Estudio según `A1`: `video-studio-2d/` ([estándar 2D](reglas/estandar-animacion-2d.md)) o `video-studio-3d/` ([estándar 3D PBR](reglas/estandar-animacion-3d.md)). Con estilo **Comercial** en `A4`, activar además `produccion-comercial-anuncios`, `ad-creative`, `copywriting` y `marketing-psychology`.
 4. Las skills se descubren con [selección de skills](reglas/seleccion-skills.md). Ni skills ni catálogos amplían permisos.
 5. Si no hay subagentes, asumir el rol y declarar el modo de ejecución. Recibir resultados según [traspaso](plantillas/tarea-agente.md), comprobar criterios y resolver fallos con evidencia nueva.
@@ -44,8 +45,8 @@ Aplicar al pie de la letra la sección **«Cómo deben preguntar las IA»** del 
 ## Reglas de producción (Modos 2 y 3)
 
 1. **Voz** (`A3`): ElevenLabs (por defecto modelo `eleven_flash_v2_5`, voz `SOYHLrjzK2X1ezoPC6cr`; listar con `elevenlabs_cli.py modelos` y `voces`), Applio (voz ya entrenada en `Applio/logs/`, por defecto `Morgan_Freeman`) o Edge-TTS. Antes de gastar créditos, `elevenlabs_cli.py estado`.
-2. **Honestidad de datos:** tema real ⇒ solo afirmaciones con fuente verificada (2 fuentes en Modo 3) guardadas en `studio-shared/mis-temas/fuentes-<slug>.md`; tema inventado ⇒ declarado como ficción en `editorialNotes`.
-3. **Guion:** auditar con `evaluar_guion.py` hasta VERDE (`>= 80/100`). En Modo 2 el usuario aprueba; en Modo 3 se autoaprueba tras VERDE (máx. 3 ciclos de reescritura). Guardar el paquete en `studio-shared/mis-temas/preproduccion-<slug>.md`.
+2. **Honestidad de datos:** tema real ⇒ solo afirmaciones con fuente verificada (2 fuentes en Modo 3) guardadas en `contexts/brands/<marca-activa>/fuentes-<slug>.md` (y registradas en `registro_fuentes_y_estado.md`); tema inventado ⇒ declarado como ficción en `editorialNotes`.
+3. **Guion:** auditar con `evaluar_guion.py` hasta VERDE (`>= 80/100`). En Modo 2 el usuario aprueba; en Modo 3 se autoaprueba tras VERDE (máx. 3 ciclos de reescritura). Guardar el paquete dentro del proyecto o en `contexts/brands/<marca-activa>/preproduccion-<slug>.md`.
 4. **IP-Safe:** personajes, objetos y activos 100 % originales; jamás reutilizar personajes con copyright. *El Chavo*, *Don Ramón*/*Doraemon* y *los ojos* (2D) y *los anillos* (3D) son solo referencia técnica y estética.
 5. **Cero PowerPoint:** sin pestañas ni contadores superiores, sin planos estáticos > 3 s, escenas de 6–10 s con cámara y transiciones activas. Solo barra de progreso inferior.
 6. **Estilo (`A4`, multi):** mezclar los tonos elegidos (Informativo, Educativo, Narrativo, Ilustrativo, Divertido, Misterio, Comercial) en ritmo, humor y diseño de escenas. 2D: `estilo-cartoon-editorial-3d` + `dinamismo-visual-2d`. 3D: `estilo-estudio-3d-pbr`.
@@ -56,7 +57,7 @@ Aplicar al pie de la letra la sección **«Cómo deben preguntar las IA»** del 
 
 ## Protocolo para proyectos de prueba (`proyectos-test`)
 
-Pruebas, prototipos y rigs que no sean producción oficial van **solo** en `video-studio-2d/proyectos-test/<slug>/` o `video-studio-3d/proyectos-test/<slug>/`. Producciones oficiales: `video-studio-2d/projects/<DD de mes de YYYY>/<slug>/` o `video-studio-3d/projects/<DD de mes de YYYY>/<slug>/`. Protegido por `.agents/hooks/enforce_projects_structure.py`, `.agents/hooks/enforce_test_projects_location.py` y `.git/hooks/pre-commit`. Prohibido mezclar 2D y 3D en una carpeta.
+Pruebas, prototipos y rigs que no sean producción oficial van **solo** en `video-studio-2d/proyectos-test/<slug>/` o `video-studio-3d/proyectos-test/<slug>/`. Producciones oficiales: `video-studio-2d/projects/<canal-o-empresa>/<YYYY-MM-DD>/<slug>/` o `video-studio-3d/projects/<canal-o-empresa>/<YYYY-MM-DD>/<slug>/` mediante `python3 scripts/nuevo_video.py`. Protegido por `.agents/hooks/enforce_projects_structure.py`, `.agents/hooks/enforce_test_projects_location.py` y `.git/hooks/pre-commit`. Prohibido mezclar 2D y 3D en una carpeta. Aplicar [separación público vs. privado](reglas/separacion-publico-privado.md).
 
 ## Herramientas, calidad e incorporación de roles/skills
 

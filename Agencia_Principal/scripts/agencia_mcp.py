@@ -235,6 +235,57 @@ TOOLS_DEFINITIONS.extend([
      "inputSchema": {"type": "object", "properties": {"consulta": {"type": "string", "default": ""}}}},
     {"name": "agencia_skill", "description": "Resuelve una skill por nombre exacto y su directorio de recursos. El agente debe leerla y comprobar aplicabilidad; no se ejecuta su procedimiento.",
      "inputSchema": {"type": "object", "properties": {"nombre": {"type": "string"}}, "required": ["nombre"]}},
+    {
+        "name": "agencia_marcas",
+        "description": "Descubre dinámicamente las marcas locales registradas en contexts/brands/ o crea una carpeta aislada desde _plantilla_marca.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "accion": {
+                    "type": "string",
+                    "enum": ["listar", "crear"],
+                    "default": "listar",
+                    "description": "Acción a ejecutar sobre contexts/brands/.",
+                },
+                "slug": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Identificador único en minúsculas de la marca (obligatorio para 'crear').",
+                },
+                "nombre": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Nombre legible de la marca o empresa.",
+                },
+                "tipo": {
+                    "type": "string",
+                    "enum": ["propio", "cliente"],
+                    "default": "propio",
+                    "description": "Tipo de propiedad de la marca.",
+                },
+            },
+        },
+    },
+    {
+        "name": "agencia_grafos",
+        "description": "Consulta el estado o ejecuta bootstrap único y sincronización incremental de CodeGraph y Graphify (ignorados en Git).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "modo": {
+                    "type": "string",
+                    "enum": ["estado", "sincronizar", "auto"],
+                    "default": "estado",
+                    "description": "Modo de operación: 'estado', 'sincronizar' o 'auto'.",
+                },
+                "instalar": {
+                    "type": "boolean",
+                    "default": False,
+                    "description": "Si es True, instala CodeGraph o Graphify si faltan en el entorno.",
+                },
+            },
+        },
+    },
 ])
 
 
@@ -255,7 +306,11 @@ def validar_argumentos(nombre: str, argumentos: dict) -> None:
     for campo, valor in argumentos.items():
         regla = propiedades[campo]
         tipo = regla["type"]
-        if tipo == "string" and not isinstance(valor, str) or tipo == "boolean" and not isinstance(valor, bool):
+        if (
+            (tipo == "string" and not isinstance(valor, str))
+            or (tipo == "boolean" and not isinstance(valor, bool))
+            or (tipo == "integer" and (isinstance(valor, bool) or not isinstance(valor, int)))
+        ):
             raise ValueError(f"Tipo inválido para {campo}.")
         if campo in esquema.get("required", []) and isinstance(valor, str) and not valor.strip():
             raise ValueError(f"El argumento {campo} no puede estar vacío.")
@@ -350,6 +405,36 @@ def ejecutar_herramienta(name: str, args: dict) -> tuple[str, bool]:
                 from agencia import cmd_validar
                 import argparse
                 codigo = cmd_validar(argparse.Namespace())
+
+            elif name == "agencia_marcas":
+                from marcas import crear_marca, listar_marcas
+                accion = args.get("accion", "listar")
+                if accion == "crear":
+                    slug = args.get("slug", "")
+                    if not slug.strip():
+                        raise ValueError("El argumento slug es obligatorio para crear una marca.")
+                    ruta = crear_marca(
+                        slug,
+                        nombre=args.get("nombre", ""),
+                        tipo=args.get("tipo", "propio"),
+                        raiz_agencia=RAIZ,
+                    )
+                    print(json.dumps({"creada": slug, "ruta": str(ruta)}, ensure_ascii=False, indent=2))
+                else:
+                    print(json.dumps({"marcas": listar_marcas(RAIZ, RAIZ.parent)}, ensure_ascii=False, indent=2))
+
+            elif name == "agencia_grafos":
+                from grafos import estado_grafos, sincronizar_o_inicializar
+                modo = args.get("modo", "estado")
+                if modo == "estado":
+                    print(json.dumps(estado_grafos(RAIZ.parent), ensure_ascii=False, indent=2))
+                else:
+                    resultado = sincronizar_o_inicializar(
+                        RAIZ.parent,
+                        instalar=args.get("instalar", False),
+                        solo_sync=(modo == "sincronizar"),
+                    )
+                    print(json.dumps(resultado, ensure_ascii=False, indent=2))
 
             else:
                 return f"Error: Herramienta desconocida '{name}'.", True

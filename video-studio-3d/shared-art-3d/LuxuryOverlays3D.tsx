@@ -1,5 +1,6 @@
 import React from 'react';
 import {Easing, interpolate} from 'remotion';
+import {BrandCardConfig, BrandOutroCard} from '../shared-art/components/BrandCard';
 
 /**
  * Subtítulos minimalistas de estudio de lujo (3 a 5 palabras centradas arriba,
@@ -236,17 +237,79 @@ export const LayerLegendStack3D: React.FC<{
   );
 };
 
+export interface BrandPalette3D {
+  primary: string;
+  secondary: string;
+  accent: string;
+  cream?: string;
+  highlightBg?: string;
+}
+
+export type BrandPreset3D = 'editorial-dark' | 'corporate-tech' | 'warm-gold';
+
+const BRAND_PALETTES: Record<BrandPreset3D, BrandPalette3D> = {
+  'editorial-dark': {
+    primary: '#1e1b4b',
+    secondary: '#0f172a',
+    accent: '#38bdf8',
+    cream: '#f8fafc',
+    highlightBg: 'rgba(37, 99, 235, 0.94)',
+  },
+  'corporate-tech': {
+    primary: '#0f172a',
+    secondary: '#090d16',
+    accent: '#22d3ee',
+    cream: '#f8fafc',
+    highlightBg: 'rgba(14, 116, 144, 0.94)',
+  },
+  'warm-gold': {
+    primary: '#1c1917',
+    secondary: '#0c0a09',
+    accent: '#eab308',
+    cream: '#fefce8',
+    highlightBg: 'rgba(220, 38, 38, 0.94)',
+  },
+};
+
+function withHexAlpha(color: string, alphaHex: string, fallback: string): string {
+  return /^#[0-9a-fA-F]{6}$/.test(color) ? `${color}${alphaHex}` : fallback;
+}
+
 /**
  * Portada / Miniatura oficial 3D PBR (9:16 universal para Reels/TikTok/Shorts y 16:9 para YouTube/FB).
+ * Integra presets de estilo genéricos o una paleta/marca personalizada con el tema del video.
  */
 export const ThumbnailCover3D: React.FC<{
   aspectRatio?: '9:16' | '16:9';
+  brand?: string;
+  brandPalette?: BrandPalette3D;
+  brandLabel?: string;
+  brandLogoNode?: React.ReactNode;
   badge?: string;
   headline: string;
   highlight?: string;
   children?: React.ReactNode;
-}> = ({aspectRatio = '9:16', badge = 'INGENIERÍA 3D', headline, highlight, children}) => {
+}> = ({
+  aspectRatio = '9:16',
+  brand,
+  brandPalette,
+  brandLabel,
+  brandLogoNode,
+  badge = 'INGENIERÍA 3D',
+  headline,
+  highlight,
+  children,
+}) => {
   const isHorizontal = aspectRatio === '16:9';
+  const palette =
+    brandPalette ||
+    (brand && brand in BRAND_PALETTES
+      ? BRAND_PALETTES[brand as BrandPreset3D]
+      : undefined);
+  const bgTop = palette ? palette.secondary : '#050507';
+  const accentColor = palette ? palette.accent : '#eab308';
+  const creamColor = palette?.cream || '#ffffff';
+  const highlightBg = palette?.highlightBg || 'rgba(220, 38, 38, 0.94)';
 
   return (
     <div style={{position: 'absolute', inset: 0, overflow: 'hidden', fontFamily: 'StudioSans, system-ui, sans-serif'}}>
@@ -256,49 +319,116 @@ export const ThumbnailCover3D: React.FC<{
           position: 'absolute',
           inset: 0,
           background: isHorizontal
-            ? 'linear-gradient(90deg, rgba(5,5,7,0.88) 0%, rgba(5,5,7,0.45) 48%, rgba(5,5,7,0.05) 80%)'
-            : 'linear-gradient(180deg, rgba(5,5,7,0.88) 0%, rgba(5,5,7,0.18) 46%, rgba(5,5,7,0.75) 100%)',
+            ? `linear-gradient(90deg, ${withHexAlpha(bgTop, 'e6', 'rgba(5,5,7,0.9)')} 0%, ${withHexAlpha(bgTop, '78', 'rgba(5,5,7,0.47)')} 48%, rgba(5,5,7,0.05) 82%)`
+            : `linear-gradient(180deg, ${withHexAlpha(bgTop, 'eb', 'rgba(5,5,7,0.92)')} 0%, ${withHexAlpha(bgTop, '40', 'rgba(5,5,7,0.25)')} 42%, ${withHexAlpha(bgTop, 'cc', 'rgba(5,5,7,0.8)')} 100%)`,
           pointerEvents: 'none',
         }}
       />
+
+      {/* Marco perimetral sutil con el color acento de la marca */}
+      {palette && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 18,
+            borderRadius: 28,
+            border: `3px solid ${withHexAlpha(accentColor, '55', accentColor)}`,
+            boxShadow: `inset 0 0 42px ${withHexAlpha(palette.primary, '88', palette.primary)}`,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
+
+      {/* Sello discreto de marca con logotipo opcional en parte inferior */}
+      {(brandLogoNode || brandLabel) && (
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 42,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 14,
+            background: withHexAlpha(palette?.primary || '#1e1b4b', 'e6', 'rgba(30,27,75,0.9)'),
+            border: `2px solid ${withHexAlpha(accentColor, '99', accentColor)}`,
+            padding: '10px 26px',
+            borderRadius: 999,
+            boxShadow: `0 12px 32px rgba(0,0,0,0.65), 0 0 24px ${withHexAlpha(accentColor, '33', accentColor)}`,
+            pointerEvents: 'none',
+          }}
+        >
+          {brandLogoNode}
+          {brandLabel && (
+            <span
+              style={{
+                color: creamColor,
+                fontSize: 26,
+                fontWeight: 900,
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+              }}
+            >
+              {brandLabel}
+            </span>
+          )}
+        </div>
+      )}
+
       <div
         style={{
           position: 'absolute',
           ...(isHorizontal
             ? {left: 88, top: '50%', width: 840, transform: 'translateY(-50%)', alignItems: 'flex-start', textAlign: 'left' as const}
-            : {left: 64, right: 64, top: 170, alignItems: 'center', textAlign: 'center' as const}),
+            : {left: 64, right: 64, top: 140, alignItems: 'center', textAlign: 'center' as const}),
           display: 'flex',
           flexDirection: 'column',
-          gap: 22,
+          gap: 20,
           pointerEvents: 'none',
         }}
       >
         {badge && (
           <div
             style={{
-              background: 'linear-gradient(135deg, #fde68a 0%, #eab308 55%, #ca8a04 100%)',
-              color: '#1c1917',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 12,
+              background: palette
+                ? accentColor
+                : 'linear-gradient(135deg, #fde68a 0%, #eab308 55%, #ca8a04 100%)',
+              color: palette ? palette.secondary : '#1c1917',
               padding: '10px 28px',
               borderRadius: 999,
-              fontSize: 28,
+              fontSize: 27,
               fontWeight: 900,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              boxShadow: '0 10px 30px rgba(234, 179, 8, 0.4)',
+              boxShadow: `0 10px 30px ${withHexAlpha(accentColor, '55', accentColor)}`,
             }}
           >
+            {palette && (
+              <span
+                style={{
+                  width: 12,
+                  height: 12,
+                  borderRadius: 999,
+                  background: palette.primary,
+                  display: 'inline-block',
+                }}
+              />
+            )}
             {badge}
           </div>
         )}
         <div
           style={{
-            color: '#ffffff',
+            color: creamColor,
             fontSize: isHorizontal ? 92 : 84,
             fontWeight: 900,
             lineHeight: 1.04,
             letterSpacing: '-0.03em',
             textTransform: 'uppercase',
-            textShadow: '0 12px 36px rgba(0,0,0,0.9)',
+            textShadow: `0 12px 36px rgba(0,0,0,0.92), 0 0 28px ${withHexAlpha(palette?.primary || '#000000', 'cc', 'rgba(0,0,0,0.8)')}`,
           }}
         >
           {headline}
@@ -306,10 +436,10 @@ export const ThumbnailCover3D: React.FC<{
         {highlight && (
           <div
             style={{
-              background: 'rgba(220, 38, 38, 0.94)',
-              border: '2px solid rgba(254, 202, 202, 0.6)',
+              background: highlightBg,
+              border: `2px solid ${withHexAlpha(accentColor, 'aa', accentColor)}`,
               color: '#ffffff',
-              padding: '12px 28px',
+              padding: '12px 30px',
               borderRadius: 18,
               fontSize: isHorizontal ? 50 : 48,
               fontWeight: 900,
@@ -322,6 +452,80 @@ export const ThumbnailCover3D: React.FC<{
           </div>
         )}
       </div>
+    </div>
+  );
+};
+
+export interface BrandOutroCondition {
+  channel?: string;
+  scriptText?: string;
+  mentionsBrandOrProduct?: boolean;
+  explicitOutro?: boolean;
+}
+
+/**
+ * Regla condicional de cierre de marca:
+ * Activa el outro con logo + CTA cuando el canal está definido y el guion incluye
+ * un disparador genérico de marca/CTA o menciona dinámicamente al propio canal.
+ * Nunca se muestra en videos de temática general sin mención comercial/de marca.
+ */
+export function shouldShowBrandOutro({
+  channel,
+  scriptText = '',
+  mentionsBrandOrProduct = false,
+  explicitOutro,
+}: BrandOutroCondition): boolean {
+  if (typeof explicitOutro === 'boolean') return explicitOutro;
+  if (mentionsBrandOrProduct) return true;
+  const normalizedChannel = channel?.trim().toLowerCase() ?? '';
+  if (!normalizedChannel) return false;
+  const text = scriptText.toLowerCase();
+  const brandTriggers = [
+    'síguenos',
+    'siguenos',
+    'suscríbete',
+    'suscribete',
+    'nuestra marca',
+    'nuestro canal',
+    'nuestro producto',
+    'agencia',
+  ];
+  const mentionsTrigger =
+    brandTriggers.some((kw) => text.includes(kw)) || text.includes(normalizedChannel);
+  return mentionsTrigger;
+}
+
+/**
+ * Cierre de marca condicional para 3D que reutiliza directamente la tarjeta
+ * genérica `BrandOutroCard` (logo animado + botón CTA configurable) sin modelarlo en 3D.
+ */
+export const ConditionalBrandOutro3D: React.FC<{
+  f: number;
+  width: number;
+  height: number;
+  enabled: boolean;
+  brandConfig?: BrandCardConfig;
+}> = ({f, width, height, enabled, brandConfig}) => {
+  if (!enabled) return null;
+  const cx = width / 2;
+  const cy = height * 0.52;
+  const cardScale = Math.min(width / 1080, height / 1920) * 1.35;
+  const primaryBg = brandConfig?.primaryColor ?? '#1e1b4b';
+  const secondaryBg = brandConfig?.secondaryColor ?? '#0f172a';
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        background: `radial-gradient(circle at 50% 50%, ${withHexAlpha(primaryBg, 'e0', 'rgba(30,27,75,0.88)')} 0%, ${withHexAlpha(secondaryBg, 'f5', 'rgba(15,23,42,0.96)')} 100%)`,
+        pointerEvents: 'none',
+        zIndex: 25,
+      }}
+    >
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+        <BrandOutroCard f={f} x={cx} y={cy} scale={cardScale} config={brandConfig} />
+      </svg>
     </div>
   );
 };

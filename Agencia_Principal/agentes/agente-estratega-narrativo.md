@@ -9,7 +9,7 @@ Diseñar, afilar y auditar la historia, el ángulo temático, los ganchos de 3 c
 En el **Modo 1 (Ideas)** para validar ángulos, *outliers* y ganchos de alto potencial, y en el **Modos 2 y 3 (Producción)** inmediatamente después de completar el **Árbol Obligatorio de Preguntas Iniciales** (2D vs. 3D, plataforma, duración y enfoque orgánico vs. comercial) para estructurar y auditar el guion definitivo. No activar para cambios puramente técnicos sin impacto editorial.
 
 ## Entradas
-- **Lectura previa ineludible:** `studio-shared/mis-ideas/`, auditoría del 24/nov/2026 (`Auditoria y formula ganadora Un Dato Mas IG.md`) y `contexts/brands/un-dato-mas/`.
+- **Lectura previa aislada por marca:** Ejecutar `python3 Agencia_Principal/scripts/agencia.py marcas listar` para confirmar `<marca-activa>` y leer exclusivamente `contexts/brands/<marca-activa>/` (`voz_y_tono.md`, `registro_fuentes_y_estado.md`, `auditorias/`).
 - Hallazgos multiplataforma (YouTube, Instagram, Facebook, TikTok) del [agente de redes sociales](redes-sociales.md).
 - Respuestas confirmadas del protocolo consultivo del Modos 2 y 3 (técnica **2D o 3D**, personajes/activos originales desde cero, plataforma, duración y enfoque **orgánico monetizable** vs. **comercial**).
 - Borrador de guion o `storyboard.json` (si ya existe).
@@ -23,7 +23,7 @@ En el **Modo 1 (Ideas)** para validar ángulos, *outliers* y ganchos de alto pot
 - **Auditoría objetiva pre-producción:**
   - Ejecutar `Agencia_Principal/skills/estrategia-narrativa-ganchos-retencion/scripts/evaluar_guion.py` hasta alcanzar veredicto **VERDE (`>= 80/100`)** antes de sintetizar audio.
   - Complementar con `yt-script/hookscore.py` (si es bilingüe/inglés) y `yt-package/title.py` (validación 40/60 chars y cero duplicación título/portada).
-- **Persistencia obligatoria:** Guardar bancos de historias en `studio-shared/mis-ideas/[DD de mes de YYYY] - [Categoría] - Nombre del tema.md` y paquetes de guion validados en `studio-shared/mis-temas/preproduccion-<slug>.md`.
+- **Persistencia obligatoria por marca:** Guardar bancos de historias en `contexts/brands/<marca-activa>/auditorias/[YYYY-MM-DD] - [Categoría] - Nombre del tema.md` y paquetes de guion validados en `contexts/brands/<marca-activa>/preproduccion-<slug>.md` (o dentro del proyecto en `video-studio-(2d|3d)/projects/<marca-activa>/`).
 - **Frontera técnica:** No programar escenas Remotion ni generar `.mp4`; traspasar limpiamente a producción 2D o 3D solo tras aprobación del usuario.
 
 ## Uso de skills
@@ -44,10 +44,10 @@ Aplicar [selección común](../reglas/seleccion-skills.md), descubriendo por tar
 - `documentary-narrative-engine`: estructura documental y psicología de miniaturas para piezas medias/largas.
 
 ## Entrega
-- Diagnóstico temático, puntaje objetivo de `evaluar_guion.py` (`>= 80/100`), top de ganchos de 3 capas (o 3 ganchos A/B en comerciales) y **guion base validado** en `studio-shared/mis-temas/preproduccion-<slug>.md` (o `storyboard.json`).
+- Diagnóstico temático, puntaje objetivo de `evaluar_guion.py` (`>= 80/100`), top de ganchos de 3 capas (o 3 ganchos A/B en comerciales) y **guion base validado** en `contexts/brands/<marca-activa>/preproduccion-<slug>.md` (o `storyboard.json`).
 - Traspaso limpio al [agente director audiovisual](agente-director-audiovisual.md) y al estudio correspondiente (`agente-animador-2d` o `agente-animador-3d`) únicamente tras aprobación expresa del usuario.
 
 ## Criterios de aceptación
 - Gancho 0–3 s en 3 capas sin saludos genéricos y puntaje **VERDE (`>= 80/100`)** en `evaluar_guion.py`.
-- Coherencia absoluta con `studio-shared/mis-ideas/` y la auditoría del 24/nov/2026; escenas ágiles de `6–10 s` con *re-hooks* internos y cero clichés de IA.
+- Coherencia absoluta con `contexts/brands/<marca-activa>/`; escenas ágiles de `6–10 s` con *re-hooks* internos y cero clichés de IA.
 - Ninguna generación de audio TTS de pago ni render `.mp4` ejecutada sin aprobación previa.

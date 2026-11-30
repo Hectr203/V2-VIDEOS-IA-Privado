@@ -19,12 +19,13 @@ Los **3 Prompts Maestros** y el **Banco de Preguntas** viven **solo** en el [REA
 Contrato operativo del agente: [asistente-principal.md](asistente-principal.md). Índice: [PROMPTS-MAESTROS.md](PROMPTS-MAESTROS.md).
 
 ### Reglas Obligatorias del Sistema
-1. **Lectura previa ineludible:** `studio-shared/mis-ideas/`, la auditoría del 24/nov/2026, `contexts/brands/un-dato-mas/` y las skills vigentes, en los 3 modos.
+1. **Descubrimiento dinámico multimarca (cero marca por defecto):** ejecutar `python3 scripts/agencia.py marcas listar` al arrancar y preguntar con qué marca existente trabajar (o crear una nueva con `marcas crear`). Leer exclusivamente `contexts/brands/<marca-activa>/` y las skills vigentes.
 2. **4 plataformas siempre cubiertas** (YouTube, Instagram, **Facebook** con prioridad, TikTok), salvo que el usuario las acote.
 3. **Coherencia visual e *IP-Safe*:** 2D = `estilo-cartoon-editorial-3d` + `dinamismo-visual-2d`; 3D = `estilo-estudio-3d-pbr`. Jamás personajes con copyright.
 4. **Preguntas simples:** una decisión por pregunta, ≤4 opciones, selección múltiple solo en estilo (`A4`). Funciona en cualquier IDE o chat.
 5. **Voz:** ElevenLabs (modelo y voz elegibles; por defecto `eleven_flash_v2_5` + `SOYHLrjzK2X1ezoPC6cr`), Applio (voz ya entrenada) o Edge-TTS.
-6. **Miniatura obligatoria y única por video/proyecto** en cada formato elegido (`miniatura-vertical.png` / `miniatura-horizontal.png`): arte personalizado con el protagonista, objeto o escena clave del tema; no se entrega el personaje base/genérico ni una portada reutilizada que no identifique ese video.
+6. **Miniatura obligatoria y única por video/proyecto** en cada formato elegido (`miniatura-vertical.png` / `miniatura-horizontal.png`): arte personalizado con el protagonista, objeto o escena clave del tema y paleta de la marca activa; no se entrega el personaje base/genérico ni una portada reutilizada.
+7. **Separación público vs. privado y grafos únicos:** `.codegraph/`, `graphify-out/`, marcas reales (`contexts/brands/*/` salvo `_plantilla_marca`), estilos privados y proyectos personales están ignorados en `.gitignore`. Usar `python3 scripts/agencia.py grafos` para inicializar una sola vez o actualizar incrementalmente.
 
 ---
 
@@ -41,7 +42,7 @@ Todas las habilidades están registradas en `.agencia/catalogo-skills.json` y se
 | `social` · `content-strategy` · `customer-research` | 1 | Pilares, buscable vs. compartible, *Information-Gain Gate*, minería segura de audiencia y atomización. |
 | `viral-short-form-ideas` · `viral-hooks` · `viral-short-form` · `viral-captions-and-ctas` | 1·2·3 | Ideación viral, ganchos de 3 capas (visual + verbal + texto), retención y copy SEO libre de *engagement bait*. |
 | `yt-viral` · `yt-script` · `yt-package` | 1·2·3 | Detección de *outliers* (`swipe.py`), 21 fórmulas (`hooks.json` / `hookscore.py`) y título/portada (`title.py`). |
-| `niche-research` · `post-scorer` · `voice-builder` | 1·2·3 | Tendencias verificadas de últimos 7 días, puntuación de copy (`>= 75/100`) y aislamiento de voz (`contexts/brands/un-dato-mas/`). |
+| `niche-research` · `post-scorer` · `voice-builder` | 1·2·3 | Tendencias verificadas de últimos 7 días, puntuación de copy (`>= 75/100`) y aislamiento de voz (`contexts/brands/<marca-activa>/`). |
 | `claude-seo` · `geo-ai-optimization` | 1 | SEO técnico, descubribilidad orgánica y posicionamiento en buscadores/IA. |
 | `interview-me` · `idea-refine` · `documentary-narrative-engine` | 1·2·3 | Descubrimiento consultivo, lista *"Qué NO haremos"* y narrativa documental para formatos largos. |
 
@@ -86,10 +87,10 @@ python3 scripts/catalogo_skills.py
 
 ## Organización
 
-- [Prompts Maestros](PROMPTS-MAESTROS.md) (índice) y [README principal](../README.md) (los 3 prompts + banco de preguntas).
+- [Prompts Maestros](PROMPTS-MAESTROS.md) (índice), [Prompts Operativos Multimarca](PROMPTS-OPERATIVOS-MULTIMARCA.md) y [README principal](../README.md) (los 3 prompts + banco de preguntas).
 - [Asistente principal](asistente-principal.md) y [agentes](agentes/contrato-agente.md): coordinación, roles y entregables ([redes sociales](agentes/redes-sociales.md), [estratega narrativo](agentes/agente-estratega-narrativo.md), [director audiovisual](agentes/agente-director-audiovisual.md), [animador 2D](agentes/agente-animador-2d.md), [animador 3D](agentes/agente-animador-3d.md), [QA Remotion](agentes/agente-qa-remotion.md)).
-- [Precedencia de reglas](reglas/precedencia.md), [estándar 2D](reglas/estandar-animacion-2d.md) y [estándar 3D PBR](reglas/estandar-animacion-3d.md).
-- [Identidad de marca `un-dato-mas`](contexts/brands/un-dato-mas/voz_y_tono.md): voz, continuidad visual 2D/3D y ejemplos dorados basados en la auditoría del 24/nov/2026.
+- [Precedencia de reglas](reglas/precedencia.md), [separación público-privado](reglas/separacion-publico-privado.md), [estándar 2D](reglas/estandar-animacion-2d.md) y [estándar 3D PBR](reglas/estandar-animacion-3d.md).
+- [Plantilla multimarca agnóstica](contexts/brands/README.md): descubrimiento dinámico de marcas (`agencia.py marcas listar`), aislamiento estricto por carpeta y registro persistente de fuentes.
 - [Inicio de proyectos](GUIA-INICIO-PROYECTO.md) y [Stacks](stacks/README.md).
 - `contexts/projects/<id>/`: manifiesto, memoria, ADRs y evidencias por ID explícito.
 - `.agencia/catalogo-skills.json` y `.agencia/skills-activos/`: catálogo canónico y entradas ligeras generadas.

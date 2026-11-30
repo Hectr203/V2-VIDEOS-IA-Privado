@@ -1,8 +1,11 @@
 {
-  "python.defaultInterpreterPath": "${workspaceFolder}/video-studio/backend/.venv/bin/python",
+  "python.defaultInterpreterPath": "${workspaceFolder}/video-studio-2d/backend/.venv/bin/python",
   "python.analysis.extraPaths": [
-    "${workspaceFolder}/video-studio/backend",
-    "${workspaceFolder}/video-studio/backend/.venv/lib/python3.12/site-packages",
-    "/home/hector/.local/lib/python3.12/site-packages"
+    "${workspaceFolder}/Agencia_Principal/scripts",
+    "${workspaceFolder}/scripts",
+    "${workspaceFolder}/video-studio-2d/backend",
+    "${workspaceFolder}/video-studio-2d/scripts",
+    "${workspaceFolder}/video-studio-3d/backend",
+    "${workspaceFolder}/video-studio-3d/scripts"
   ]
 }

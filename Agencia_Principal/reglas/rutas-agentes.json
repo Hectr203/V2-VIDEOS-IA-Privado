@@ -201,6 +201,22 @@
         "idea-refine",
         "documentary-narrative-engine"
       ]
+    },
+    "agente-disenador-miniaturas": {
+      "archivo": "agentes/agente-disenador-miniaturas.md",
+      "skills": [
+        "diseno-miniaturas-identidad",
+        "animacion-3d-remotion-estetica"
+      ]
+    },
+    "agente-fondos-iluminacion": {
+      "archivo": "agentes/agente-fondos-iluminacion.md",
+      "skills": [
+        "animacion-3d-remotion-estetica",
+        "dinamismo-visual-2d",
+        "diseno-miniaturas-identidad",
+        "motion-design"
+      ]
     }
   }
 }

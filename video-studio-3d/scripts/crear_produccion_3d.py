@@ -418,7 +418,7 @@ import timelineData from './timeline.json';
 import {{
   AnamorphicSparkle3D,
   AtomicLattice3D,
-  BeveledRing3D,
+  PresenterCharacter3D,
   MicroLayerStack3D,
   MinimalLuxuryCaptions3D,
   SatinMetricPill3D,
@@ -450,10 +450,13 @@ const Scene3DShot: React.FC<{{scene: Scene}}> = ({{scene}}) => {{
         ) : scene.mode3d === 'atomic_lattice' ? (
           <AtomicLattice3D f={{f}} fps={{fps}} mode="deposit" preset="gold24k" />
         ) : (
-          <>
-            <BeveledRing3D position={{[-0.35, 0.72, -0.3]}} rotation={{[0.55, f * 0.022, 0.2]}} tarnishRatio={{0.78}} />
-            <BeveledRing3D position={{[0.32, -0.68, 0.3]}} rotation={{[0.62, -f * 0.025, -0.18]}} materialPreset="gold24k" />
-          </>
+          <PresenterCharacter3D
+            f={{f}}
+            position={{[0, -0.6, 0]}}
+            scale={{0.95}}
+            pose="talk"
+            mood="curious"
+          />
         )}}
       </StudioStage3D>
       <AnamorphicSparkle3D f={{f}} startFrame={{18}} xPercent={{66}} yPercent={{62}} />
@@ -492,7 +495,13 @@ export const {component_name}Thumbnail: React.FC<{{aspectRatio?: '9:16' | '16:9'
         highlight={{thumbMeta.highlight || 'POR DENTRO'}}
       >
         <StudioStage3D width={{width}} height={{height}} cameraPosition={{isHorizontal ? [-1.1, 1.25, 4.6] : [0, 1.55, 5.0]}}>
-          <BeveledRing3D position={{[isHorizontal ? 0.95 : 0, isHorizontal ? 0.05 : -0.55, 0.25]}} rotation={{[0.58, 0.65, -0.15]}} materialPreset="gold24k" />
+          <PresenterCharacter3D
+            f={{15}}
+            position={{[isHorizontal ? 0.95 : 0, isHorizontal ? 0.05 : -0.55, 0.25]}}
+            scale={{0.9}}
+            pose="present"
+            mood="happy"
+          />
         </StudioStage3D>
       </ThumbnailCover3D>
     </AbsoluteFill>

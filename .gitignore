@@ -74,6 +74,26 @@ dist-ssr/
 coverage/
 
 # ==============================================================================
+# SEPARACIÓN PÚBLICO VS. PRIVADO: MARCAS, PROYECTOS, ESTILOS PRIVADOS Y GRAFOS
+# ==============================================================================
+# Marcas, canales, clientes y campañas reales (solo se comparten README y _plantilla_marca)
+Agencia_Principal/contexts/brands/*
+!Agencia_Principal/contexts/brands/README.md
+!Agencia_Principal/contexts/brands/_plantilla_marca/
+!Agencia_Principal/contexts/brands/_plantilla_marca/**
+Agencia_Principal/contexts/clients/*
+!Agencia_Principal/contexts/clients/README.md
+Agencia_Principal/contexts/campaigns/*
+!Agencia_Principal/contexts/campaigns/README.md
+
+# Estilos visuales personales, personajes privados y skills privadas no compartidas
+studio-shared/estilos-privados/
+video-studio-2d/shared-art/privado/
+video-studio-3d/shared-art-3d/privado/
+.agents/skills/privado-*/
+Agencia_Principal/skills/privado-*/
+
+# ==============================================================================
 # MEDIA GENERADA, RENDERS Y PROYECTOS TEMPORALES (ESTUDIOS 2D / 3D / SHARED)
 # ==============================================================================
 studio-shared/assets/brand-private/*
@@ -164,8 +184,11 @@ agent/
 # Evidencia volátil local
 .agencia/verificacion-local.json
 
-# CodeGraph index cache
+# Grafos locales (CodeGraph y Graphify: se inicializan 1 sola vez por máquina y nunca se suben a Git)
 .codegraph/
+**/.codegraph/
+graphify-out/
+**/graphify-out/
 
 # Remotion local cache and browser downloads
 .remotion
