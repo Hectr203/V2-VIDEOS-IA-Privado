@@ -6,6 +6,7 @@ import argparse
 import json
 import re
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 RAIZ_AGENCIA = Path(__file__).resolve().parents[1]
@@ -117,8 +118,233 @@ def crear_marca(
     return destino
 
 
+def _sanitizar_celda_md(valor: str) -> str:
+    """Normaliza saltos de línea y escapa '|' para no romper tablas Markdown."""
+    texto = re.sub(r"\s+", " ", str(valor or "")).strip()
+    return texto.replace("|", "\\|")
+
+
+def _sanitizar_linea_tarea(valor: str) -> str:
+    """Normaliza una tarea pendiente en una sola línea sin prefijo checkbox duplicado."""
+    texto = re.sub(r"\s+", " ", str(valor or "")).strip()
+    return re.sub(r"^- \[[ xX]\]\s*", "", texto).strip()
+
+
+def registrar_fuente_marca(
+    slug: str,
+    plataforma: str,
+    origen: str,
+    hallazgos: str,
+    estado: str = "auditada",
+    pendientes: str = "",
+    tipo: str = "propio",
+    raiz_agencia: Path = RAIZ_AGENCIA,
+) -> Path:
+    """Registra una fuente verificada en registro_fuentes_y_estado.md de forma aislada."""
+    slug_limpio = validar_slug_marca(slug)
+    plataforma_limpia = _sanitizar_celda_md(plataforma)
+    origen_limpio = _sanitizar_celda_md(origen)
+    hallazgos_limpios = _sanitizar_celda_md(hallazgos)
+    if not plataforma_limpia or not origen_limpio or not hallazgos_limpios:
+        raise ValueError("Los campos plataforma, origen y hallazgos son obligatorios.")
+
+    estado_limpio = _sanitizar_celda_md(estado) or "auditada"
+    pendiente_limpio = _sanitizar_linea_tarea(pendientes)
+
+    destino = raiz_agencia / "contexts" / "brands" / slug_limpio
+    registro = destino / "registro_fuentes_y_estado.md"
+    if not registro.is_file():
+        crear_marca(slug_limpio, tipo=tipo, raiz_agencia=raiz_agencia)
+
+    contenido = registro.read_text(encoding="utf-8")
+
+    ahora = datetime.now(timezone.utc).replace(microsecond=0)
+    fecha_ymd = ahora.strftime("%Y%m%d")
+    fecha_corta = ahora.strftime("%Y-%m-%d")
+    timestamp_iso = ahora.isoformat().replace("+00:00", "Z")
+    prefijo_id = f"SRC-{fecha_ymd}-"
+    existentes = [int(m) for m in re.findall(rf"{re.escape(prefijo_id)}(\d{{3,}})", contenido)]
+    fuente_id = f"{prefijo_id}{max(existentes, default=0) + 1:03d}"
+
+    pendientes_celda = pendiente_limpio.replace("|", "\\|") if pendiente_limpio else "—"
+    nueva_fila = (
+        f"| `{fuente_id}` ({timestamp_iso}) | `{slug_limpio}` | {plataforma_limpia} | "
+        f"{origen_limpio} | {hallazgos_limpios} | `{estado_limpio}` | {pendientes_celda} |"
+    )
+
+    lineas = [
+        linea
+        for linea in contenido.splitlines()
+        if not linea.lstrip().startswith("| *(sin fuentes registradas aún)*")
+    ]
+
+    # Insertar nueva fila en ## 1. Fuentes Registradas
+    idx_sec1 = next((i for i, l in enumerate(lineas) if l.startswith("## 1. Fuentes Registradas")), None)
+    if idx_sec1 is not None:
+        fin_sec1 = next(
+            (i for i in range(idx_sec1 + 1, len(lineas)) if lineas[i].startswith("## ") or lineas[i].strip() == "---"),
+            len(lineas),
+        )
+        ultimo_tabla = None
+        for i in range(idx_sec1 + 1, fin_sec1):
+            if lineas[i].lstrip().startswith("|"):
+                ultimo_tabla = i
+        if ultimo_tabla is not None:
+            lineas.insert(ultimo_tabla + 1, nueva_fila)
+        else:
+            encabezado_tabla = [
+                "",
+                "| ID y Fecha (ISO-8601) | Marca / Empresa | Plataforma Origen | Origen Exacto (URL o Ruta Local) | Métricas / Hallazgos Clave Verificados | Estado Actual | Tareas Pendientes |",
+                "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+                nueva_fila,
+            ]
+            lineas[idx_sec1 + 1 : idx_sec1 + 1] = encabezado_tabla
+    else:
+        lineas.extend(
+            [
+                "",
+                "## 1. Fuentes Registradas (Auditoría e Investigación)",
+                "",
+                "| ID y Fecha (ISO-8601) | Marca / Empresa | Plataforma Origen | Origen Exacto (URL o Ruta Local) | Métricas / Hallazgos Clave Verificados | Estado Actual | Tareas Pendientes |",
+                "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+                nueva_fila,
+            ]
+        )
+
+    # Actualizar fecha de última auditoría cuando corresponde
+    if estado_limpio.lower() not in {"pendiente", "borrador"}:
+        for i, linea in enumerate(lineas):
+            m_aud = re.match(r"^(\s*-\s*\*\*Última auditoría:\*\*).*$", linea)
+            if m_aud:
+                lineas[i] = f"{m_aud.group(1)} {fecha_corta}"
+                break
+
+    # Agregar pendiente en ## 2. Estado Actual de Producción y Tareas Pendientes sin duplicar
+    if pendiente_limpio:
+        idx_sec2 = next(
+            (i for i, l in enumerate(lineas) if l.startswith("## 2. Estado Actual de Producción y Tareas Pendientes")),
+            None,
+        )
+        if idx_sec2 is None:
+            idx_sec2 = next((i for i, l in enumerate(lineas) if l.startswith("## 2.")), None)
+
+        if idx_sec2 is not None:
+            fin_sec2 = next(
+                (i for i in range(idx_sec2 + 1, len(lineas)) if lineas[i].startswith("## ")),
+                len(lineas),
+            )
+            tareas_existentes: set[str] = set()
+            ultimo_task_idx = None
+            idx_bloque_pend = None
+            indent_task = "  "
+            for i in range(idx_sec2 + 1, fin_sec2):
+                if re.match(r"^\s*-\s*\*\*Tareas pendientes abiertas:\*\*", lineas[i]):
+                    idx_bloque_pend = i
+                m_task = re.match(r"^(\s*)-\s*\[[ xX]\]\s*(.+?)\s*$", lineas[i])
+                if m_task:
+                    indent_task = m_task.group(1) or "  "
+                    tareas_existentes.add(re.sub(r"\s+", " ", m_task.group(2)).strip().casefold())
+                    ultimo_task_idx = i
+
+            if pendiente_limpio.casefold() not in tareas_existentes:
+                nueva_tarea = f"{indent_task}- [ ] {pendiente_limpio}"
+                if ultimo_task_idx is not None:
+                    lineas.insert(ultimo_task_idx + 1, nueva_tarea)
+                elif idx_bloque_pend is not None:
+                    lineas.insert(idx_bloque_pend + 1, nueva_tarea)
+                else:
+                    insert_pos = fin_sec2
+                    while insert_pos > idx_sec2 + 1 and not lineas[insert_pos - 1].strip():
+                        insert_pos -= 1
+                    lineas[insert_pos:insert_pos] = [
+                        "- **Tareas pendientes abiertas:**",
+                        f"  - [ ] {pendiente_limpio}",
+                    ]
+        else:
+            lineas.extend(
+                [
+                    "",
+                    "## 2. Estado Actual de Producción y Tareas Pendientes",
+                    "",
+                    f"- **Última auditoría:** {fecha_corta if estado_limpio.lower() not in {'pendiente', 'borrador'} else 'Pendiente'}",
+                    "- **Tareas pendientes abiertas:**",
+                    f"  - [ ] {pendiente_limpio}",
+                ]
+            )
+
+    registro.write_text("\n".join(lineas) + "\n", encoding="utf-8")
+    return registro
+
+
+def generar_bundle_notebooklm(slug: str, raiz_agencia: Path = RAIZ_AGENCIA) -> Path:
+    """Consolida los documentos aislados de una marca en notebooklm_sync_bundle.md."""
+    slug_limpio = validar_slug_marca(slug)
+    marca_dir = raiz_agencia / "contexts" / "brands" / slug_limpio
+    if not marca_dir.is_dir() or marca_dir.is_symlink():
+        raise FileNotFoundError(f"No existe la carpeta de marca '{slug_limpio}' en {marca_dir}.")
+
+    candidatos: list[Path] = []
+    for nombre in ("voz_y_tono.md", "identidad_visual.md", "ejemplos_dorados.md", "registro_fuentes_y_estado.md"):
+        archivo = marca_dir / nombre
+        if archivo.is_file() and not archivo.is_symlink():
+            candidatos.append(archivo)
+
+    for archivo in sorted(marca_dir.glob("fuentes-*.md"), key=lambda p: p.name):
+        if archivo.is_file() and not archivo.is_symlink() and archivo not in candidatos:
+            candidatos.append(archivo)
+
+    auditorias_dir = marca_dir / "auditorias"
+    if auditorias_dir.is_dir() and not auditorias_dir.is_symlink():
+        for archivo in sorted(auditorias_dir.glob("*.md"), key=lambda p: p.name):
+            if archivo.is_file() and not archivo.is_symlink():
+                candidatos.append(archivo)
+
+    tipo_cuenta = "no especificado"
+    for meta_path in (marca_dir / "registro_fuentes_y_estado.md", marca_dir / "voz_y_tono.md"):
+        if meta_path.is_file() and not meta_path.is_symlink():
+            texto_meta = meta_path.read_text(encoding="utf-8")
+            m_tipo = re.search(r"\*\*(?:Tipo de Cuenta|Propiedad):\*\*\s*`(propio|cliente)`(?!\s*\|)", texto_meta)
+            if m_tipo:
+                tipo_cuenta = m_tipo.group(1)
+                break
+
+    fecha_generacion = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    partes = [
+        f"# NotebookLM Sync Bundle — {slug_limpio}",
+        "",
+        (
+            f"> **Aislamiento de Marca:** Este paquete consolida exclusivamente los documentos "
+            f"de la marca `{slug_limpio}`. Subir únicamente al cuaderno dedicado de NotebookLM de esta marca."
+        ),
+        "",
+        f"- **Canal / Marca:** `{slug_limpio}`",
+        f"- **Tipo:** `{tipo_cuenta}`",
+        f"- **Fecha de generación (ISO-8601):** `{fecha_generacion}`",
+        f"- **Archivos incluidos:** {len(candidatos)}",
+        "",
+    ]
+
+    for archivo in candidatos:
+        rel = archivo.relative_to(marca_dir).as_posix()
+        contenido_archivo = archivo.read_text(encoding="utf-8").strip()
+        partes.extend(
+            [
+                "---",
+                "",
+                f"## Documento: `{rel}`",
+                "",
+                contenido_archivo if contenido_archivo else "*(archivo vacío)*",
+                "",
+            ]
+        )
+
+    bundle_path = marca_dir / "notebooklm_sync_bundle.md"
+    bundle_path.write_text("\n".join(partes), encoding="utf-8")
+    return bundle_path
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Lista o crea carpetas aisladas por marca/canal/empresa.")
+    parser = argparse.ArgumentParser(description="Lista, crea o gestiona fuentes y bundles en carpetas aisladas por marca/empresa.")
     subparsers = parser.add_subparsers(dest="accion", required=True)
 
     p_listar = subparsers.add_parser("listar", help="Descubre dinámicamente las marcas existentes en contexts/brands/.")
@@ -128,6 +354,18 @@ def main() -> int:
     p_crear.add_argument("slug", help="Identificador único en minúsculas (ej. mi-canal, empresa-x).")
     p_crear.add_argument("--nombre", default="", help="Nombre legible de la marca o empresa.")
     p_crear.add_argument("--tipo", choices=["propio", "cliente"], default="propio", help="Tipo de propiedad.")
+
+    p_reg = subparsers.add_parser("registrar-fuente", help="Registra una fuente auditada en registro_fuentes_y_estado.md.")
+    p_reg.add_argument("slug", help="Identificador único en minúsculas de la marca.")
+    p_reg.add_argument("--plataforma", required=True, help="Plataforma origen de la fuente.")
+    p_reg.add_argument("--origen", required=True, help="URL exacta o ruta local de la fuente.")
+    p_reg.add_argument("--hallazgos", required=True, help="Métricas o hallazgos clave verificados.")
+    p_reg.add_argument("--estado", default="auditada", help="Estado actual de la fuente (default: auditada).")
+    p_reg.add_argument("--pendientes", default="", help="Tarea pendiente derivada de esta fuente.")
+    p_reg.add_argument("--tipo", choices=["propio", "cliente"], default="propio", help="Tipo de propiedad si la marca se crea.")
+
+    p_bundle = subparsers.add_parser("bundle-notebooklm", help="Genera notebooklm_sync_bundle.md aislado para una marca.")
+    p_bundle.add_argument("slug", help="Identificador único en minúsculas de la marca.")
 
     args = parser.parse_args()
     if args.accion == "listar":
@@ -149,11 +387,26 @@ def main() -> int:
         return 0
 
     try:
-        ruta = crear_marca(args.slug, nombre=args.nombre, tipo=args.tipo)
-    except ValueError as exc:
+        if args.accion == "crear":
+            ruta = crear_marca(args.slug, nombre=args.nombre, tipo=args.tipo)
+            print(f"[✓] Carpeta de marca lista (aislada e ignorada en Git): {ruta}")
+        elif args.accion == "registrar-fuente":
+            ruta = registrar_fuente_marca(
+                slug=args.slug,
+                plataforma=args.plataforma,
+                origen=args.origen,
+                hallazgos=args.hallazgos,
+                estado=args.estado,
+                pendientes=args.pendientes,
+                tipo=args.tipo,
+            )
+            print(f"[✓] Fuente registrada en: {ruta}")
+        elif args.accion == "bundle-notebooklm":
+            ruta = generar_bundle_notebooklm(args.slug)
+            print(f"[✓] Bundle de NotebookLM generado en: {ruta}")
+    except (ValueError, FileNotFoundError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
-    print(f"[✓] Carpeta de marca lista (aislada e ignorada en Git): {ruta}")
     return 0
 
 

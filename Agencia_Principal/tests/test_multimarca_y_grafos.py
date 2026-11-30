@@ -142,6 +142,151 @@ class MultimarcaYGrafosTests(unittest.TestCase):
                 self.assertFalse((repo / ".codegraph").exists())
                 self.assertFalse((repo / "graphify-out").exists())
 
+    def test_registrar_fuente_marca_sanitiza_genera_ids_y_evita_duplicados(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ag = Path(tmp) / "Agencia_Principal"
+            plantilla = ag / "contexts" / "brands" / "_plantilla_marca"
+            plantilla.mkdir(parents=True)
+            shutil.copy2(
+                RAIZ_AGENCIA / "contexts" / "brands" / "_plantilla_marca" / "registro_fuentes_y_estado.md",
+                plantilla / "registro_fuentes_y_estado.md",
+            )
+            shutil.copy2(
+                RAIZ_AGENCIA / "contexts" / "brands" / "_plantilla_marca" / "voz_y_tono.md",
+                plantilla / "voz_y_tono.md",
+            )
+
+            # Primera llamada con estado pendiente: no actualiza Última auditoría aún
+            reg = marcas.registrar_fuente_marca(
+                slug="canal-test",
+                plataforma="YouTube | Shorts",
+                origen="https://youtube.com/@canal-test\n/videos",
+                hallazgos="Retención 72%\nCTR | 8.4%",
+                estado="pendiente",
+                pendientes="Revisar miniaturas A/B",
+                tipo="propio",
+                raiz_agencia=ag,
+            )
+            texto1 = reg.read_text(encoding="utf-8")
+            self.assertNotIn("*(sin fuentes registradas aún)*", texto1)
+            self.assertRegex(texto1, r"`SRC-\d{8}-001` \(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\)")
+            self.assertIn("YouTube \\| Shorts", texto1)
+            self.assertIn("Retención 72% CTR \\| 8.4%", texto1)
+            self.assertIn("- **Última auditoría:** Pendiente", texto1)
+            self.assertEqual(texto1.count("- [ ] Revisar miniaturas A/B"), 1)
+
+            # Segunda llamada en el mismo día con estado auditada y pendiente repetido
+            reg = marcas.registrar_fuente_marca(
+                slug="canal-test",
+                plataforma="Instagram",
+                origen="https://instagram.com/canal_test",
+                hallazgos="Reels con 15% guardados",
+                estado="auditada",
+                pendientes="Revisar miniaturas A/B",
+                raiz_agencia=ag,
+            )
+            texto2 = reg.read_text(encoding="utf-8")
+            self.assertRegex(texto2, r"`SRC-\d{8}-002`")
+            self.assertNotIn("- **Última auditoría:** Pendiente", texto2)
+            self.assertRegex(texto2, r"- \*\*Última auditoría:\*\* \d{4}-\d{2}-\d{2}")
+            self.assertEqual(texto2.count("- [ ] Revisar miniaturas A/B"), 1)
+
+    def test_generar_bundle_notebooklm_aislado_y_errores(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ag = Path(tmp) / "Agencia_Principal"
+            plantilla = ag / "contexts" / "brands" / "_plantilla_marca"
+            plantilla.mkdir(parents=True)
+            for nombre in ("voz_y_tono.md", "identidad_visual.md", "ejemplos_dorados.md", "registro_fuentes_y_estado.md"):
+                shutil.copy2(RAIZ_AGENCIA / "contexts" / "brands" / "_plantilla_marca" / nombre, plantilla / nombre)
+
+            with self.assertRaises(ValueError):
+                marcas.generar_bundle_notebooklm("_plantilla_marca", raiz_agencia=ag)
+            with self.assertRaises(FileNotFoundError):
+                marcas.generar_bundle_notebooklm("no-existe", raiz_agencia=ag)
+
+            marca_a = marcas.crear_marca("marca-a", nombre="Marca A", tipo="cliente", raiz_agencia=ag)
+            marca_b = marcas.crear_marca("marca-b", nombre="Marca B", tipo="propio", raiz_agencia=ag)
+            (marca_a / "fuentes-video1.md").write_text("# Fuentes A\nDato exclusivo de Marca A.\n", encoding="utf-8")
+            (marca_a / "auditorias" / "2026-11-auditoria.md").write_text("# Auditoría A\nHallazgo A.\n", encoding="utf-8")
+            (marca_b / "fuentes-secreto.md").write_text("# Fuentes B\nSECRETO_EXCLUSIVO_MARCA_B\n", encoding="utf-8")
+
+            bundle = marcas.generar_bundle_notebooklm("marca-a", raiz_agencia=ag)
+            self.assertEqual(bundle, marca_a / "notebooklm_sync_bundle.md")
+            contenido = bundle.read_text(encoding="utf-8")
+            self.assertIn("`marca-a`", contenido)
+            self.assertIn("`cliente`", contenido)
+            self.assertIn("Dato exclusivo de Marca A.", contenido)
+            self.assertIn("Hallazgo A.", contenido)
+            self.assertNotIn("SECRETO_EXCLUSIVO_MARCA_B", contenido)
+
+            # Regenerar no debe duplicar ni auto-incluir el bundle anterior
+            bundle2 = marcas.generar_bundle_notebooklm("marca-a", raiz_agencia=ag)
+            self.assertNotIn("## Documento: `notebooklm_sync_bundle.md`", bundle2.read_text(encoding="utf-8"))
+
+    def test_mcp_agencia_marcas_registrar_fuente_y_bundle_notebooklm(self):
+        schema_marcas = next(t for t in agencia_mcp.TOOLS_DEFINITIONS if t["name"] == "agencia_marcas")["inputSchema"]
+        self.assertEqual(
+            schema_marcas["properties"]["accion"]["enum"],
+            ["listar", "crear", "registrar_fuente", "bundle_notebooklm"],
+        )
+        for prop in ("plataforma", "origen", "hallazgos", "estado", "pendientes"):
+            self.assertIn(prop, schema_marcas["properties"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ag = Path(tmp) / "Agencia_Principal"
+            plantilla = ag / "contexts" / "brands" / "_plantilla_marca"
+            plantilla.mkdir(parents=True)
+            for nombre in ("voz_y_tono.md", "identidad_visual.md", "ejemplos_dorados.md", "registro_fuentes_y_estado.md"):
+                shutil.copy2(RAIZ_AGENCIA / "contexts" / "brands" / "_plantilla_marca" / nombre, plantilla / nombre)
+
+            with patch.object(agencia_mcp, "RAIZ", ag):
+                err_reg, is_err_reg = agencia_mcp.ejecutar_herramienta(
+                    "agencia_marcas",
+                    {"accion": "registrar_fuente", "slug": "marca-mcp"},
+                )
+                self.assertTrue(is_err_reg)
+                self.assertIn("obligatorios", err_reg)
+
+                out_reg, err_flag = agencia_mcp.ejecutar_herramienta(
+                    "agencia_marcas",
+                    {
+                        "accion": "registrar_fuente",
+                        "slug": "marca-mcp",
+                        "plataforma": "TikTok",
+                        "origen": "https://tiktok.com/@marca_mcp",
+                        "hallazgos": "Tasa finalización 44%",
+                        "estado": "auditada",
+                        "pendientes": "Replicar formato de gancho 2s",
+                        "tipo": "cliente",
+                    },
+                )
+                self.assertFalse(err_flag)
+                res_reg = json.loads(out_reg)
+                self.assertEqual(res_reg["registrada"], "marca-mcp")
+                self.assertTrue(Path(res_reg["ruta"]).is_file())
+
+                out_bundle, err_bundle = agencia_mcp.ejecutar_herramienta(
+                    "agencia_marcas",
+                    {"accion": "bundle_notebooklm", "slug": "marca-mcp"},
+                )
+                self.assertFalse(err_bundle)
+                res_bundle = json.loads(out_bundle)
+                self.assertEqual(res_bundle["bundle"], "marca-mcp")
+                bundle_txt = Path(res_bundle["ruta"]).read_text(encoding="utf-8")
+                self.assertIn("Tasa finalización 44%", bundle_txt)
+                self.assertIn("`cliente`", bundle_txt)
+
+    def test_cli_marcas_y_agencia_help_subcomandos(self):
+        comandos = [
+            [sys.executable, str(RAIZ_AGENCIA / "scripts" / "marcas.py"), "registrar-fuente", "--help"],
+            [sys.executable, str(RAIZ_AGENCIA / "scripts" / "marcas.py"), "bundle-notebooklm", "--help"],
+            [sys.executable, str(RAIZ_AGENCIA / "scripts" / "agencia.py"), "marcas", "registrar-fuente", "--help"],
+            [sys.executable, str(RAIZ_AGENCIA / "scripts" / "agencia.py"), "marcas", "bundle-notebooklm", "--help"],
+        ]
+        for cmd in comandos:
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
+            self.assertEqual(res.returncode, 0, f"Falló --help para {cmd}: {res.stderr}")
+
 
 if __name__ == "__main__":
     unittest.main()
