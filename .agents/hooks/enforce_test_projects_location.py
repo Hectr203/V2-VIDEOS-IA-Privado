@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
-STUDIO_NAMES = ("video-studio-2d", "video-studio-3d", "video-studio")
+STUDIO_NAMES = ("video-studio-2d", "video-studio-3d", "video-studio-hybrid", "video-studio")
 
 # Patrones que denotan proyectos de prueba o experimentales
 TEST_PATTERNS = [
@@ -84,7 +84,7 @@ def handle_pre_tool_use(payload: dict) -> dict:
 
 def handle_post_tool_use(payload: dict) -> dict:
     # Asegurar que proyectos-test exista únicamente en los estudios activos presentes en disco
-    for s in ("video-studio-2d", "video-studio-3d", "video-studio"):
+    for s in ("video-studio-2d", "video-studio-3d", "video-studio-hybrid", "video-studio"):
         studio_root = WORKSPACE_ROOT / s
         if studio_root.is_dir():
             test_dir = studio_root / "proyectos-test"

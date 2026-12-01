@@ -256,11 +256,14 @@ const serveUrl = await bundle({{
   entryPoint: path.join(here, 'src', 'index.tsx'),
   publicDir: path.join(here, 'public'),
   webpackOverride: (config) => {{
+    const repoRoot = path.resolve(studio, '..');
     config.resolve.modules = [path.join(remotion, 'node_modules'), 'node_modules'];
     config.resolve.alias = {{
       ...(config.resolve.alias || {{}}),
-      'shared-art-3d': path.join(studio, 'shared-art-3d'),
-      'shared-art': path.join(studio, 'shared-art'),
+      'shared-art-hybrid': path.join(repoRoot, 'video-studio-hybrid', 'shared-art-hybrid'),
+      'shared-art-3d': path.join(repoRoot, 'video-studio-3d', 'shared-art-3d'),
+      'shared-art': path.join(repoRoot, 'video-studio-2d', 'shared-art'),
+      'brand-private': path.join(repoRoot, 'studio-shared', 'assets', 'brand-private'),
     }};
     return config;
   }},
@@ -1829,8 +1832,8 @@ def crear_nuevo_video(
         raise ValueError("Debes proporcionar --estudio, --canal, --slug y --titulo (o usar --desde-idea con --canal).")
 
     estudio = estudio.lower()
-    if estudio not in ("2d", "3d"):
-        raise ValueError("El parámetro --estudio debe ser '2d' o '3d'.")
+    if estudio not in ("2d", "3d", "hybrid"):
+        raise ValueError("El parámetro --estudio debe ser '2d', '3d' o 'hybrid'.")
 
     if not fecha:
         fecha = datetime.date.today().isoformat()
@@ -1868,7 +1871,7 @@ def crear_nuevo_video(
     # 2. storyboard.json
     storyboard_data = (
         generar_storyboard_3d(titulo, canal_slug, gancho_inicial=gancho_inicial, portada_texto=portada_texto)
-        if estudio == "3d"
+        if estudio in ("3d", "hybrid")
         else generar_storyboard_2d(titulo, canal_slug, gancho_inicial=gancho_inicial, portada_texto=portada_texto)
     )
     with open(project_dir / "storyboard.json", "w", encoding="utf-8") as f:
@@ -1890,7 +1893,7 @@ def crear_nuevo_video(
         f.write(generar_render_mjs(video_slug, estudio))
 
     # 6. src components
-    if estudio == "3d":
+    if estudio in ("3d", "hybrid"):
         with open(src_dir / "index.tsx", "w", encoding="utf-8") as f:
             f.write(generar_index_3d_ts(video_slug, formato))
         with open(src_dir / "Main.tsx", "w", encoding="utf-8") as f:
@@ -1910,7 +1913,7 @@ def crear_nuevo_video(
 
 def main():
     parser = argparse.ArgumentParser(description="Crear nuevo proyecto de video 2D o 3D con jerarquía estandarizada.")
-    parser.add_argument("--estudio", "-e", choices=["2d", "3d"], default=None, help="Estudio objetivo (2d o 3d; automático si usas --desde-idea)")
+    parser.add_argument("--estudio", "-e", choices=["2d", "3d", "hybrid"], default=None, help="Estudio objetivo (2d, 3d o hybrid; automático si usas --desde-idea)")
     parser.add_argument("--canal", "-c", required=True, help="Canal, empresa o marca (ej. mi-canal, mi-empresa)")
     parser.add_argument("--slug", "-s", default=None, help="Slug del video (automático si usas --desde-idea)")
     parser.add_argument("--titulo", "-t", default=None, help="Título legible del video (automático si usas --desde-idea)")

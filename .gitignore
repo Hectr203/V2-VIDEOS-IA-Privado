@@ -90,6 +90,7 @@ Agencia_Principal/contexts/campaigns/*
 studio-shared/estilos-privados/
 video-studio-2d/shared-art/privado/
 video-studio-3d/shared-art-3d/privado/
+video-studio-hybrid/shared-art-hybrid/privado/
 .agents/skills/privado-*/
 Agencia_Principal/skills/privado-*/
 
@@ -148,6 +149,15 @@ video-studio-3d/projects/*/*/
 video-studio-3d/proyectos-test/
 video-studio-3d/proyectos-test/*
 video-studio-3d/remotion/package.json
+
+video-studio-hybrid/output/*
+!video-studio-hybrid/output/.gitkeep
+video-studio-hybrid/projects/*/
+video-studio-hybrid/projects/*/*/
+video-studio-hybrid/proyectos-test/
+video-studio-hybrid/proyectos-test/*
+video-studio-hybrid/remotion/package.json
+video-studio-hybrid/remotion/node_modules
 
 
 # ==============================================================================
