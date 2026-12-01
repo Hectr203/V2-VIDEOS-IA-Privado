@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
-STUDIO_NAMES = ("video-studio-2d", "video-studio-3d", "video-studio")
+STUDIO_NAMES = ("video-studio-2d", "video-studio-3d", "video-studio-hybrid", "video-studio")
 PROJECTS_DIRS = [WORKSPACE_ROOT / name / "projects" for name in STUDIO_NAMES]
 
 PERMITTED_ROOT_FILES = {
