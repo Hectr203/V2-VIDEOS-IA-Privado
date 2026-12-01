@@ -55,6 +55,7 @@ class MultimarcaYGrafosTests(unittest.TestCase):
             "Agencia_Principal/contexts/brands/marca-privada-x/voz_y_tono.md",
             "video-studio-2d/shared-art/privado/estilo.tsx",
             "video-studio-3d/shared-art-3d/privado/estilo3d.tsx",
+            "video-studio-hybrid/shared-art-hybrid/privado/estilo-hibrido.tsx",
             "studio-shared/estilos-privados/mi-estilo.md",
         ]
         for ruta in ignorados:
@@ -69,6 +70,7 @@ class MultimarcaYGrafosTests(unittest.TestCase):
         publicos = [
             "Agencia_Principal/contexts/brands/README.md",
             "Agencia_Principal/contexts/brands/_plantilla_marca/voz_y_tono.md",
+            "video-studio-hybrid/shared-art-hybrid/README.md",
         ]
         for ruta in publicos:
             res = subprocess.run(
