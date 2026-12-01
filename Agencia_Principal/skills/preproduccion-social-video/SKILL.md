@@ -6,7 +6,7 @@ description: Use when orchestrating the 3 Prompt Maestros of Agencia Principal �
 # Ecosistema Operativo: 3 Modos de Trabajo (`preproduccion-social-video`)
 
 ## Objetivo y alcance
-Orquestar toda la operación de contenido multimarca en **tres modos** claros, con preguntas simples y separadas por modo, cobertura de **YouTube, Instagram, Facebook y TikTok**, producción **2D y 3D**, extracción directa desde ideas recomendadas y miniatura obligatoria.
+Orquestar toda la operación de contenido multimarca en **tres modos** claros, con preguntas simples y separadas por modo, cobertura de **YouTube, Instagram, Facebook y TikTok**, producción **2D, 3D e Híbrido 2D+3D** (`Agencia_Principal/stacks/estandar/audiovisual-2d-3d-hibrido.md`), extracción directa desde ideas recomendadas y miniatura obligatoria.
 
 - **Fuente única de prompts y preguntas:** el `README.md` de la raíz (secciones «Cómo deben preguntar las IA», «Banco de Preguntas», «Miniatura / Portada» y Prompts 1, 2 y 3). **No duplicar preguntas aquí.**
 - **Contrato operativo:** `Agencia_Principal/asistente-principal.md`.

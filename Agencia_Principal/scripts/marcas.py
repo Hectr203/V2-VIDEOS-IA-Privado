@@ -49,6 +49,11 @@ def listar_marcas(raiz_agencia: Path = RAIZ_AGENCIA, raiz_repo: Path | None = No
             if (repo / "video-studio-3d" / "projects" / slug).is_dir()
             else 0
         )
+        proyectos_hybrid = (
+            len([p for p in (repo / "video-studio-hybrid" / "projects" / slug).glob("*/*") if p.is_dir()])
+            if (repo / "video-studio-hybrid" / "projects" / slug).is_dir()
+            else 0
+        )
         resultado.append(
             {
                 "slug": slug,
@@ -60,6 +65,7 @@ def listar_marcas(raiz_agencia: Path = RAIZ_AGENCIA, raiz_repo: Path | None = No
                 "auditorias_count": len(auditorias),
                 "proyectos_2d": proyectos_2d,
                 "proyectos_3d": proyectos_3d,
+                "proyectos_hybrid": proyectos_hybrid,
             }
         )
     return resultado
@@ -382,7 +388,8 @@ def main() -> int:
             print(
                 f"  - {m['slug']} | fuentes={len(m['archivos_fuentes'])} | "
                 f"registro={'✓' if m['tiene_registro_fuentes'] else '○'} | "
-                f"auditorias={m['auditorias_count']} | videos_2d={m['proyectos_2d']} | videos_3d={m['proyectos_3d']}"
+                f"auditorias={m['auditorias_count']} | videos_2d={m['proyectos_2d']} | "
+                f"videos_3d={m['proyectos_3d']} | videos_hibrido={m['proyectos_hybrid']}"
             )
         return 0
 

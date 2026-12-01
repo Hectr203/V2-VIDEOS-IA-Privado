@@ -43,7 +43,7 @@ PROTOCOLO OBLIGATORIO DE EJECUCIÓN:
    - Basándote exclusivamente en las fuentes registradas de `<slug-marca>` (y sus auditorías previas en `contexts/brands/<slug-marca>/auditorias/`), entrega:
      a) **Estado de Memoria de la Marca:** Fuentes registradas hoy, historial previo y tareas pendientes abiertas.
      b) **Diagnóstico por Plataforma Cubierta** (YouTube, Instagram, Facebook con foco en monetización/Shares, TikTok y/o Web): qué funciona (*outliers*), qué frena el alcance y qué corregir hoy.
-     c) **Plan de 5 a 10 Ideas de Alto Retorno:** Gancho de 3 Capas (Verbal + Visual + Texto en pantalla), motor (`2D` o `3D PBR`), duración por red y clasificación (`Buscable`, `Compartible` o `Comercial`).
+     c) **Plan de 5 a 10 Ideas de Alto Retorno:** Gancho de 3 Capas (Verbal + Visual + Texto en pantalla), motor (`2D`, `3D PBR` o `Híbrido 2D+3D`), duración por red y clasificación (`Buscable`, `Compartible` o `Comercial`).
    - **Empieza desde una Idea Recomendada o Tema Nuevo:** Si el tema es `"#N"` o `"Elegir de las ideas recomendadas"`, ejecuta primero `python3 Agencia_Principal/skills/monetizacion-multiplataforma-canales/scripts/auditar_monetizacion.py --marca <slug-marca> --listar-ideas` para verificar estado, gancho y puntaje.
    - Guarda la auditoría dentro de `Agencia_Principal/contexts/brands/<slug-marca>/auditorias/[YYYY-MM-DD]-auditoria-<slug>.md` (con tabla numerada compatible con `--desde-idea <N>`) y registra las fuentes con `python3 Agencia_Principal/scripts/agencia.py marcas registrar-fuente <slug-marca> ...`.
    - Cierra preguntándome: "¿Qué tarea pendiente o idea de `<slug-marca>` aprobamos para pasar al Prompt 2 (Diseño Audiovisual 2D/3D)?"
@@ -51,14 +51,14 @@ PROTOCOLO OBLIGATORIO DE EJECUCIÓN:
 
 ---
 
-## Prompt 2 · Desglose y Diseño Audiovisual 2D/3D Basado en Referencias (Sin Copia Literal)
+## Prompt 2 · Desglose y Diseño Audiovisual 2D / 3D / Híbrido Basado en Referencias (Sin Copia Literal)
 
 ```markdown
-Actúa como el Director Audiovisual (`agente-director-audiovisual.md`), Estratega Narrativo (`agente-estratega-narrativo.md`) y Arquitecto de Animación 2D/3D de Agencia_Principal.
+Actúa como el Director Audiovisual (`agente-director-audiovisual.md`), Estratega Narrativo (`agente-estratega-narrativo.md`) y Arquitecto de Animación 2D/3D/Híbrido de Agencia_Principal (`stacks/estandar/audiovisual-2d-3d-hibrido.md`).
 
 PARÁMETROS DE ENTRADA:
 - Marca / Canal / Empresa (opcional; si se omite, descúbrelo primero): "[DEJAR VACÍO PARA SELECCIÓN DINÁMICA O ESCRIBIR SLUG]"
-- Modalidad visual elegida: "[2D | 3D | Recomendación automática según el tema]"
+- Modalidad visual elegida: "[2D | 3D | Híbrido 2D+3D | Recomendación automática según el tema]"
 - Tema, idea o guion base: "[ESCRIBE AQUÍ EL TEMA, IDEA APROBADA O BRIEF]"
 - Referencias estructurales (opcional):
   - Guía base: `Agencia_Principal/contexts/projects/video-creator-studio/direccion-dinamismo-referencias.md`
@@ -69,21 +69,22 @@ REGLAS OBLIGATORIAS DE EJECUCIÓN:
 1. DESCUBRIMIENTO DE MARCA Y CONSULTA POR GRAFOS:
    - Ejecuta `python3 Agencia_Principal/scripts/agencia.py marcas listar --json` y, si no especifiqué marca arriba, muéstrame las carpetas disponibles en `Agencia_Principal/contexts/brands/` y pregúntame en cuál trabajar (o si creamos una nueva con `agencia.py marcas crear`).
    - Carga exclusivamente `voz_y_tono.md`, `identidad_visual.md`, `ejemplos_dorados.md` y `registro_fuentes_y_estado.md` de la marca elegida.
-   - Respeta la separación público/privado: usa estilos públicos (`video-studio-2d/shared-art/`, `video-studio-3d/shared-art-3d/`) o estilos privados locales de la marca (`shared-art/privado/`, `shared-art-3d/privado/`) sin mezclar estilos personales de otra marca.
+   - Respeta la separación público/privado: usa estilos públicos (`video-studio-2d/shared-art/`, `video-studio-3d/shared-art-3d/`, `video-studio-hybrid/shared-art-hybrid/`) o estilos privados locales de la marca (`*/privado/`) sin mezclar estilos personales de otra marca.
    - Consulta `CodeGraph` (`codegraph explore`) y `Graphify` antes de buscar componentes manualmente.
 
 2. EXTRACCIÓN ESTRUCTURAL DE LAS REFERENCIAS (PROHIBIDA LA COPIA LITERAL):
    - Analiza los videos de referencia EXCLUSIVAMENTE como matriz de ingeniería de retención, ritmo, cámara e iluminación. Jamás copies personajes, objetos propietarios ni trama.
    - Aplica al nuevo diseño:
      - **En 2D (`video-studio-2d`):** Bloques de `6–9 s` con **2 a 4 micro-beats cada `1.5–2.5 s`** (`DynamicCameraRig2D`), 1 variable dominante por micro-beat (cámara, pose IK `solveIK2D`, prop, fondo multicapa o `IconPopulationGrid`), personajes 100 % originales *IP-Safe* con tinta `#0b0d10`, cero pestañas superiores y cero planos estáticos > 3 s.
-     - **En 3D (`video-studio-3d`):** **3 macro-actos continuos** con sub-beats de cámara/material cada `2–4 s` (`OrbitCameraRig3D`) y *hold* de lectura `0.4–0.8 s`, siguiendo el arco *Objeto Héroe Completo → Macro de Superficie → Corte en Micras/Capas (`MicroLayerStack3D`) → Mecanismo Físico → Retorno al Objeto*, con iluminación procedural `StudioStage3D` y elenco modular estilo `Teo3D` cuando intervenga presentador.
+     - **En 3D (`video-studio-3d`):** **3 macro-actos continuos** con sub-beats de cámara/material cada `2–4 s` (`OrbitCameraRig3D`) y *hold* de lectura `0.4–0.8 s`, siguiendo el arco *Objeto Héroe Completo → Macro de Superficie → Corte en Micras/Capas (`MicroLayerStack3D`) → Mecanismo Físico → Retorno al Objeto*, con iluminación procedural `StudioStage3D`.
+     - **En Híbrido 2D+3D (`video-studio-hybrid`):** Mundo, arquitectura, vehículos e iluminación PBR en 3D (`HybridStage3D`, `HybridArchStreet3D`) con personajes 2D ilustrados tipo *Cutout Stick-Hero* proyectados en el plano 3D con sombras reales y 3 sub-planos `easeInOutCubic` por escena cada `2.0–2.8 s`.
 
 3. DISEÑO ORIGINAL Y VERIFICACIÓN NARRATIVA (`>= 80/100`):
    - **Empieza desde una Idea Recomendada o Tema Nuevo:** Si el usuario pide usar una idea recomendada o deja el tema en blanco, ejecuta `python3 Agencia_Principal/skills/monetizacion-multiplataforma-canales/scripts/auditar_monetizacion.py --marca <slug-marca> --listar-ideas`, muestra las ideas `PENDIENTES` con su `#`, puntaje y técnica, y toma la que elija.
    - Guarda las fuentes verificadas en `Agencia_Principal/contexts/brands/<slug-marca>/fuentes-<slug-video>.md` (o declara ficción en `editorialNotes`) y regístralas con `agencia.py marcas registrar-fuente`.
    - Inicializa el proyecto con el CLI unificado (usando `--desde-idea <N>` si proviene de auditoría o `--estudio --slug --titulo` si es tema nuevo):
      `python3 scripts/nuevo_video.py --canal <slug-marca> --desde-idea <N> --formato <vertical|horizontal>`
-     *(o `python3 scripts/nuevo_video.py --estudio <2d|3d> --canal <slug-marca> --slug <slug-video> --titulo "<Título>" --formato <vertical|horizontal>`)*
+     *(o `python3 scripts/nuevo_video.py --estudio <2d|3d|hybrid> --canal <slug-marca> --slug <slug-video> --titulo "<Título>" --formato <vertical|horizontal>`)*
    - Audita `storyboard.json` con `evaluar_guion.py` hasta alcanzar **VERDE (`>= 80/100`)**.
    - Diseña 3 variantes de titular para la miniatura obligatoria (`ThumbnailCover2D` / `ThumbnailCover3D`) usando la paleta/logo de `<slug-marca>` y cierre condicional (`ConditionalBrandOutro2D` / `ConditionalBrandOutro3D`).
 
@@ -108,10 +109,10 @@ PROTOCOLO OBLIGATORIO DE EJECUCIÓN:
 1. DESCUBRIMIENTO DINÁMICO DE MARCAS Y SINCRONIZACIÓN DE GRAFOS:
    - Ejecuta `python3 Agencia_Principal/scripts/agencia.py grafos` (solo sincroniza incrementalmente si los grafos ya existen; inicializa una única vez si es entorno nuevo).
    - Ejecuta `python3 Agencia_Principal/scripts/agencia.py marcas listar --json`.
-   - Si no especifiqué una marca concreta arriba, muéstrame las marcas encontradas localmente en `Agencia_Principal/contexts/brands/` (junto con su conteo de fuentes, auditorías y videos 2D/3D) y pregúntame en cuál continuamos antes de leer archivos privados.
+   - Si no especifiqué una marca concreta arriba, muéstrame las marcas encontradas localmente en `Agencia_Principal/contexts/brands/` (junto con su conteo de fuentes, auditorías y videos 2D/3D/Híbrido) y pregúntame en cuál continuamos antes de leer archivos privados.
 
 2. DIAGNÓSTICO AISLADO DE MEMORIA, FUENTES Y PENDIENTES:
-   - Para la marca elegida (`<slug-marca>`), lee únicamente `Agencia_Principal/contexts/brands/<slug-marca>/registro_fuentes_y_estado.md`, sus `fuentes-*.md` y los proyectos bajo `video-studio-2d/projects/<slug-marca>/` y `video-studio-3d/projects/<slug-marca>/` (además de `arranque.py` si aplica al motor).
+   - Para la marca elegida (`<slug-marca>`), lee únicamente `Agencia_Principal/contexts/brands/<slug-marca>/registro_fuentes_y_estado.md`, sus `fuentes-*.md` y los proyectos bajo `video-studio-2d/projects/<slug-marca>/`, `video-studio-3d/projects/<slug-marca>/` y `video-studio-hybrid/projects/<slug-marca>/` (además de `arranque.py` si aplica al motor).
    - Presenta en 4 bloques:
      a) **Fuentes Registradas y Origen** (`ID`, `Plataforma`, `URL/Ruta exacta`, `Estado`).
      b) **Estado de Producción Audiovisual** (`Guion`, `Voz`, `Previsualización`, `QA Remotion`, `Render final`).

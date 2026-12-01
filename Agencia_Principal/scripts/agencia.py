@@ -227,7 +227,8 @@ def cmd_marcas(args: argparse.Namespace) -> int:
             print(
                 f"  - {m['slug']} | fuentes={len(m['archivos_fuentes'])} | "
                 f"registro={'✓' if m['tiene_registro_fuentes'] else '○'} | "
-                f"auditorias={m['auditorias_count']} | videos_2d={m['proyectos_2d']} | videos_3d={m['proyectos_3d']}"
+                f"auditorias={m['auditorias_count']} | videos_2d={m['proyectos_2d']} | "
+                f"videos_3d={m['proyectos_3d']} | videos_hibrido={m.get('proyectos_hybrid', 0)}"
             )
         return 0
     if args.accion == "registrar-fuente":

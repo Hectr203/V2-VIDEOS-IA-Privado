@@ -117,6 +117,17 @@
         "real-sfx"
       ]
     },
+    "agente-animador-hibrido": {
+      "archivo": "agentes/agente-animador-hibrido.md",
+      "skills": [
+        "estilo-hibrido-2d-3d-dinamico",
+        "produccion-comercial-anuncios",
+        "remotion-best-practices",
+        "remotion-render",
+        "earshot",
+        "real-sfx"
+      ]
+    },
     "agente-replicador-video": {
       "archivo": "agentes/agente-replicador-video.md",
       "skills": [
@@ -153,6 +164,9 @@
     "agente-director-audiovisual": {
       "archivo": "agentes/agente-director-audiovisual.md",
       "skills": [
+        "estilo-ilustrado-2d-dinamico",
+        "estilo-cartoon-3d-pbr-dinamico",
+        "estilo-hibrido-2d-3d-dinamico",
         "make-awesome-video",
         "video-shotcraft",
         "documentary-narrative-engine",

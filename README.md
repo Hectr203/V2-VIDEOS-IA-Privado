@@ -1,6 +1,6 @@
-# 🎬 V2-VIDEOS-IA · Agencia de Marketing Digital y Productora Audiovisual 2D/3D con IA
+# 🎬 V2-VIDEOS-IA · Agencia de Marketing Digital y Productora Audiovisual 2D / 3D / Híbrido 2D+3D con IA
 
-> **Este README es el manual maestro.** Aquí viven los **3 Prompts Maestros** y el **Banco de Preguntas** que cualquier IA (Antigravity, Claude, ChatGPT, OpenCode, Cursor, etc.) debe seguir. Los demás documentos (`asistente-principal.md`, skills, agentes) solo **apuntan** a este archivo; no duplican las preguntas.
+> **Este README es el manual maestro.** Aquí viven los **3 Prompts Maestros** y el **Banco de Preguntas** que cualquier IA (Antigravity, Claude, ChatGPT, OpenCode, Cursor, etc.) debe seguir. Para el mapa técnico rápido de entrada para cualquier IA (convivencia de los 3 estudios, agentes, skills y alta de nuevas empresas), consulta [AGENTS.md](AGENTS.md) y el [Stack Audiovisual 2D/3D/Híbrido](Agencia_Principal/stacks/estandar/audiovisual-2d-3d-hibrido.md). Los demás documentos (`asistente-principal.md`, skills, agentes) solo **apuntan** a este archivo; no duplican las preguntas.
 
 ---
 
@@ -58,7 +58,7 @@ Tengo una idea / tema ───────────────────�
 
 > **Reglas de aislamiento multimarca y multiusuario (M2):**
 > - **Descubrimiento dinámico obligatorio:** antes de preguntar M2, la IA debe ejecutar `python3 Agencia_Principal/scripts/agencia.py marcas listar` y listar únicamente las marcas realmente existentes en esta máquina (sin mostrar nombres de ejemplo fijos ni asumir ninguna marca previa). Si aún no hay ninguna marca creada, pedirá el nombre de la primera para inicializarla.
-> - **Aislamiento estricto por carpeta:** toda la información, contexto editorial, ideas, fuentes, activos, miniaturas y videos generados deben guardarse **exclusivamente** dentro de la carpeta correspondiente a la marca, canal, producto o servicio elegido (`Agencia_Principal/contexts/brands/<slug-marca>/` y `video-studio-(2d|3d)/projects/<slug-marca>/`). Nunca mezclar archivos ni configuraciones entre proyectos distintos.
+> - **Aislamiento estricto por carpeta:** toda la información, contexto editorial, ideas, fuentes, activos, miniaturas y videos generados deben guardarse **exclusivamente** dentro de la carpeta correspondiente a la marca, canal, producto o servicio elegido (`Agencia_Principal/contexts/brands/<slug-marca>/` y `video-studio-(2d|3d|hybrid)/projects/<slug-marca>/`). Nunca mezclar archivos ni configuraciones entre proyectos distintos.
 > - **Privacidad en Git:** todas las carpetas reales de marcas, proyectos, memorias privadas y grafos locales (`.codegraph/`, `graphify-out/`) están ignoradas por `.gitignore` para no filtrarse al compartir el repositorio.
 > - **Sin marca por defecto:** nunca asumir que una solicitud pertenece a una marca previa si el usuario no la seleccionó explícitamente en **M2**.
 
@@ -66,7 +66,7 @@ Tengo una idea / tema ───────────────────�
 
 |                 #                 | Pregunta (texto exacto para el usuario)                                              | Opciones                                                                                                                                                                                                                                                                     |
 | :--------------------------------: | :----------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|       **A1** `[OBL]`       | ¿El video será 2D o 3D?                                                             | a) **2D** dibujado/animado (Recomendado) · b) **3D** realista (materiales, producto, ciencia)                                                                                                                                                                   |
+|       **A1** `[OBL]`       | ¿El video será 2D, 3D o Híbrido 2D+3D?                                               | a) **Híbrido 2D+3D** (mundo/cámara 3D PBR + personajes 2D cutout) · b) **2D** ilustrado/animado (Recomendado) · c) **3D** PBR (materiales, producto, ciencia)                                                                                               |
 |       **A2** `[OBL]`       | ¿En qué formato?                                                                    | a) **Vertical** 9:16: Reels, TikTok, Shorts, FB Reels (Recomendado) · b) **Horizontal** 16:9: YouTube, Facebook · c) **Ambos**                                                                                                                           |
 |       **A3** `[OBL]`       | ¿Qué voz quieres?                                                                   | a) **ElevenLabs** (Recomendado) · b) **Applio** (voz ya entrenada) · c) **Edge-TTS** (gratis, sencilla)                                                                                                                                                  |
 | **A3a** `[SI-ElevenLabs]` | ¿Qué modelo de ElevenLabs?                                                          | Ejecutar `python3 video-studio-2d/scripts/elevenlabs_cli.py modelos` y ofrecer: a) **Flash v2.5** rápido y económico (Recomendado) · b) **Multilingual v2** más dramático · c) **v3** más expresivo (gasta más) · d) otro de la lista           |
@@ -86,6 +86,7 @@ Tengo una idea / tema ───────────────────�
 | **B-2D** | ¿Con qué apoyos visuales? | a) **Solo dibujos** (Recomendado) · b) **Dibujos + fotos reales** (hechos históricos, personas, lugares) · c) **Dibujos + fondos generados con IA** |
 | **B-2D+** | ¿Quién protagoniza?       | a) **La IA crea personajes nuevos** (Recomendado) · b) **Yo los describo**                                                                                  |
 | **B-3D** | ¿Qué viaje de cámara?    | a) **Macro → corte en micras → átomos** (Recomendado) · b) **Despiece** (cómo está hecho) · c) **Simulación** (fluidos, química, física)     |
+| **B-Híbrido** | ¿Qué balance 2D+3D prefieres? | a) **Calle/escenario 3D PBR + personajes 2D cutout con sombras reales** (Recomendado) · b) **Producto/esquema 3D + narrador 2D cutout** |
 
 ### Bloque C · Contenido (solo Prompt 2)
 

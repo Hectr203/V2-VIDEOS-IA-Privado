@@ -278,6 +278,22 @@ class MultimarcaYGrafosTests(unittest.TestCase):
                 self.assertIn("Tasa finalización 44%", bundle_txt)
                 self.assertIn("`cliente`", bundle_txt)
 
+    def test_marcas_cuenta_proyectos_2d_3d_e_hibrido(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            ag = repo / "Agencia_Principal"
+            marcas.crear_marca("empresa-x", nombre="Empresa X", tipo="cliente", raiz_agencia=ag)
+            (repo / "video-studio-2d" / "projects" / "empresa-x" / "2026-12-01" / "spot-2d").mkdir(parents=True)
+            (repo / "video-studio-3d" / "projects" / "empresa-x" / "2026-12-01" / "producto-3d").mkdir(parents=True)
+            (repo / "video-studio-hybrid" / "projects" / "empresa-x" / "2026-12-01" / "campana-hibrida").mkdir(parents=True)
+
+            encontradas = marcas.listar_marcas(ag, repo)
+            self.assertEqual(len(encontradas), 1)
+            self.assertEqual(encontradas[0]["slug"], "empresa-x")
+            self.assertEqual(encontradas[0]["proyectos_2d"], 1)
+            self.assertEqual(encontradas[0]["proyectos_3d"], 1)
+            self.assertEqual(encontradas[0]["proyectos_hybrid"], 1)
+
     def test_cli_marcas_y_agencia_help_subcomandos(self):
         comandos = [
             [sys.executable, str(RAIZ_AGENCIA / "scripts" / "marcas.py"), "registrar-fuente", "--help"],
