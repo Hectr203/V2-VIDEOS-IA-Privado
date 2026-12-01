@@ -353,8 +353,15 @@ export function BrandOutroCard({
         </g>
 
         {/* Bloque Tipográfico */}
-        <g transform="translate(0 110)">
-          <text textAnchor="middle" fontSize="38" fontWeight="900" letterSpacing="2.5">
+        <g transform="translate(0 112)">
+          <text
+            textAnchor="middle"
+            fontFamily="'Montserrat', 'Fredoka', 'Outfit', system-ui, -apple-system, sans-serif"
+            fontSize="42"
+            fontWeight="900"
+            letterSpacing="1.8"
+            style={{filter: 'drop-shadow(0px 4px 10px rgba(0,0,0,0.45))'}}
+          >
             <tspan fill={resolved.textColor}>{resolved.brandName}</tspan>
             {resolved.brandAccentWord ? (
               <tspan fill={resolved.accentColor}>{` ${resolved.brandAccentWord}`}</tspan>
@@ -362,28 +369,29 @@ export function BrandOutroCard({
           </text>
 
           {resolved.tagline && (
-            <g transform="translate(0 28)">
+            <g transform="translate(0 34)">
               <rect
-                x="-150"
-                y="-14"
-                width="300"
-                height="26"
-                rx="13"
+                x="-172"
+                y="-16"
+                width="344"
+                height="30"
+                rx="15"
                 fill={resolved.accentColor}
-                fillOpacity="0.08"
+                fillOpacity="0.10"
                 stroke={resolved.accentColor}
-                strokeOpacity="0.22"
-                strokeWidth="1"
+                strokeOpacity="0.32"
+                strokeWidth="1.2"
               />
               <text
                 x="0"
                 y="4"
                 fill={resolved.textColor}
-                fontSize="11"
+                fontFamily="'Montserrat', 'Outfit', system-ui, -apple-system, sans-serif"
+                fontSize="12.5"
                 fontWeight="800"
                 textAnchor="middle"
-                letterSpacing="3.5"
-                opacity="0.9"
+                letterSpacing="2.8"
+                opacity="0.95"
               >
                 {resolved.tagline}
               </text>
@@ -419,13 +427,14 @@ export function BrandOutroCard({
                 />
               </g>
               <text
-                x="14"
-                y="6"
+                x="16"
+                y="6.5"
                 textAnchor="middle"
                 fill={resolved.secondaryColor}
-                fontSize="17"
+                fontFamily="'Montserrat', 'Fredoka', system-ui, -apple-system, sans-serif"
+                fontSize="18"
                 fontWeight="900"
-                letterSpacing="1.4"
+                letterSpacing="1.6"
               >
                 {resolved.ctaFollowingLabel}
               </text>
@@ -442,13 +451,14 @@ export function BrandOutroCard({
                 />
               </g>
               <text
-                x="12"
-                y="6"
+                x="14"
+                y="6.5"
                 textAnchor="middle"
                 fill={resolved.secondaryColor}
-                fontSize="18"
+                fontFamily="'Montserrat', 'Fredoka', system-ui, -apple-system, sans-serif"
+                fontSize="19"
                 fontWeight="900"
-                letterSpacing="1.8"
+                letterSpacing="2.0"
               >
                 {resolved.ctaLabel}
               </text>

@@ -9,3 +9,4 @@ export * from './components/KiwiPrimitives';
 export * from './components/ThumbnailCover2D';
 export * from './cartoon';
 export * from './dynamism';
+export * from './illustrated-2d';
