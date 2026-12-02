@@ -163,20 +163,20 @@ class ElevenLabsGatewayTests(unittest.TestCase):
                 return 200, {
                     "voices": [
                         {"voice_id": "TX3LPaxmHKxFdv7VOQHJ", "name": "Liam", "labels": {"age": "young", "gender": "male"}},
-                        {"voice_id": "nPczCjzI2devNBz1zQrb", "name": "Brian Principal", "labels": {"age": "middle_aged", "gender": "male"}},
+                        {"voice_id": "IKne3meq5aSn9XLyUdCD", "name": "Charlie Principal", "labels": {"age": "young", "gender": "male"}},
                     ]
                 }
             return 200, {"audio_base64": base64.b64encode(b"DEFAULT_VOICE_AUDIO").decode("ascii"), "alignment": {}}
 
         gw = ElevenLabsGateway(keys=[("cuenta_1", "sk_key_12345678")], request_fn=fake_req)
-        self.assertEqual(gw.default_voice_id, "nPczCjzI2devNBz1zQrb")
+        self.assertEqual(gw.default_voice_id, "IKne3meq5aSn9XLyUdCD")
         listed = gw.list_voices()
-        self.assertEqual(listed["voices"][0]["id"], "nPczCjzI2devNBz1zQrb")
+        self.assertEqual(listed["voices"][0]["id"], "IKne3meq5aSn9XLyUdCD")
         self.assertTrue(listed["voices"][0]["is_default"])
 
         res = gw.synthesize_with_failover("Probando voz oficial por defecto", "es-ES-AlvaroNeural")
         self.assertEqual(res["audio_bytes"], b"DEFAULT_VOICE_AUDIO")
-        self.assertTrue(any("nPczCjzI2devNBz1zQrb" in u for u in used_urls))
+        self.assertTrue(any("IKne3meq5aSn9XLyUdCD" in u for u in used_urls))
 
 
 if __name__ == "__main__":

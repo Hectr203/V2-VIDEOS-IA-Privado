@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30T23:33:39",
+  "updated_at": "2026-12-02T17:00:16",
   "usos_por_pista": {
     "music/Mix - Música De Fondo Para Videos y Presentaciones/12 - Música De Fondo Inspiradora y Dramática Para Videos.mp3": 3,
     "music/Mix - Música De Fondo Para Videos y Presentaciones/05 - Música de Fondo Energética y Positiva para Videos.mp3": 3,
@@ -30,9 +30,21 @@
     "music/Los MEJORES SOUNDTRACKS de los VIDEOJUEGOS/81 - Super Mario Galaxy - Comet Observatory Medley.mp3": 1,
     "music/MUSICA para VIDEOS de VIAJE 2020 🏖/25 - Música de Fondo Para Videos Música Cinematográfica Inspiradora.mp3": 1,
     "music/Mix - Música De Fondo Para Videos y Presentaciones/10 - Música De Fondo Para Videos Corporativos y de Emprendimiento.mp3": 1,
-    "music/YouTube_Audio_Library_Safe/Amazing Plan - Kevin MacLeod.mp3": 1
+    "music/YouTube_Audio_Library_Safe/Amazing Plan - Kevin MacLeod.mp3": 1,
+    "music/YouTube_Audio_Library_Safe/Life of Riley - Kevin MacLeod.mp3": 1,
+    "music/YouTube_Audio_Library_Safe/Carefree - Kevin MacLeod.mp3": 1
   },
   "recientes": [
+    {
+      "proyecto": "un-dato-mas-mario-castaneda-goku",
+      "file": "music/YouTube_Audio_Library_Safe/Carefree - Kevin MacLeod.mp3",
+      "ts": "2026-12-02T17:00:16"
+    },
+    {
+      "proyecto": "candytechmx-pierdes-ventas-whatsapp",
+      "file": "music/YouTube_Audio_Library_Safe/Life of Riley - Kevin MacLeod.mp3",
+      "ts": "2026-12-01T14:51:41"
+    },
     {
       "proyecto": "por-que-vuelven-los-baches-hibrido",
       "file": "music/YouTube_Audio_Library_Safe/Amazing Plan - Kevin MacLeod.mp3",

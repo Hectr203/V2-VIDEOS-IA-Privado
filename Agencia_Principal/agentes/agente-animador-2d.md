@@ -11,7 +11,7 @@ Durante el **Modos 2 y 3 (Producción)** cuando el usuario elija la técnica **2
 ## Entradas
 - Guion validado (`evaluar_guion.py >= 80/100`) + respuestas confirmadas del protocolo inicial del Modos 2 y 3 (dinamismo 2D, personajes originales nuevos, plataforma, duración y enfoque orgánico vs. comercial).
 - Formato y resolución mínima obligatoria (`1080×1920` vertical `9:16`, `1920×1080` horizontal `16:9` o `1:1`/`4:5` comercial, a 30 fps; prohibido entregar masters finales en `720×1280`).
-- Voz configurada (principal Brian `nPczCjzI2devNBz1zQrb`, secundaria Charlie `IKne3meq5aSn9XLyUdCD`, modelo `eleven_flash_v2_5`, o Edge TTS / Applio).
+- Voz configurada (principal Charlie `IKne3meq5aSn9XLyUdCD`, secundaria Brian `nPczCjzI2devNBz1zQrb`, modelo `eleven_flash_v2_5`, o Edge TTS / Applio).
 - Recursos de audio compartidos en `studio-shared/assets/` y librerías `video-studio-2d/shared-art/` (`cartoon/` + `dynamism/`).
 - Estructura auto-contenida en `video-studio-2d/projects/<canal-o-empresa>/<YYYY-MM-DD>/<slug>/` (o `video-studio-2d/proyectos-test/<slug>/` para pruebas).
 

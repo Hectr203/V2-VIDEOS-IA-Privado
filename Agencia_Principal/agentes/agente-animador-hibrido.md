@@ -18,7 +18,7 @@ Durante los **Modos 2 y 3 (Producción)** cuando el usuario elija la modalidad *
 - Ejecutar la receta canónica Híbrida 2D+3D:
   1. `python3 scripts/nuevo_video.py --estudio hybrid --canal <marca-o-empresa> --slug <slug> --titulo "<Título>" --formato <vertical|horizontal>` (o `--desde-idea <N>`).
   2. Curar música libre de copyright (YouTube-safe) acorde a la temática y tono con `python3 scripts/curar_musica_youtube_safe.py --tema "<tema>" --tono "<tono>" --salida <proyecto>/public/score.mp3`.
-  3. Preparar locución y `timeline.json` con `python3 <proyecto>/prepare.py` (voz principal Brian o secundaria Charlie / voz configurada por la marca).
+  3. Preparar locución y `timeline.json` con `python3 <proyecto>/prepare.py` (voz principal Charlie `IKne3meq5aSn9XLyUdCD`, secundaria Brian `nPczCjzI2devNBz1zQrb` o voz configurada por la marca).
   4. Componer escenas 100 % deterministas por fotograma (`useCurrentFrame()`), dividiendo cada escena en 3 sub-planos con transiciones `easeInOutCubic` cada `2.0–2.8 s`, personajes 2D cutout apoyados sobre `y=0` con sombra real y cero solapamientos con HUD o subtítulos cinéticos.
   5. Mezcla 3-bus obligatoria: Bus 1 Voz (`1.0`), Bus 2 Micro-SFX sincronizados (`0.16–0.23` sin truncar colas), Bus 3 Música con auto-ducking estricto (`0.09` en voz / `0.22` en pausas).
   6. Inspeccionar visualmente `node <proyecto>/render.mjs --stills` y `node <proyecto>/render.mjs --thumbnail` (`renders/contact-sheet.jpg` y `miniatura-vertical.png` / `miniatura-horizontal.png`) antes de autorizar `node <proyecto>/render.mjs` (master H.264 `crf 18` + `masterizar_audio_video.py` EBU R128).

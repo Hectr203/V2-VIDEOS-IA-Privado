@@ -30,8 +30,8 @@ from typing import Any, Dict, List, Optional, Tuple
 API_BASE_URL = "https://api.elevenlabs.io/v1"
 DEFAULT_MIN_CREDITS_THRESHOLD = 500
 DEFAULT_MODEL_ID = "eleven_flash_v2_5"
-DEFAULT_VOICE_ID = "nPczCjzI2devNBz1zQrb"  # Brian - Principal
-SECONDARY_VOICE_ID = "IKne3meq5aSn9XLyUdCD"  # Charlie - Secundaria
+DEFAULT_VOICE_ID = "IKne3meq5aSn9XLyUdCD"  # Charlie - Principal
+SECONDARY_VOICE_ID = "nPczCjzI2devNBz1zQrb"  # Brian - Secundaria
 DEFAULT_TIMEOUT_SECONDS = 30
 SUBSCRIPTION_CACHE_TTL_SECONDS = 60.0
 TRANSIENT_COOLDOWN_SECONDS = 120.0

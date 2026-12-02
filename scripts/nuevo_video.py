@@ -95,7 +95,7 @@ def generar_storyboard_3d(
         "duration_estimate_sec": 30,
         "voice": {
             "provider": "elevenlabs",
-            "voice_id": "nPczCjzI2devNBz1zQrb",
+            "voice_id": "IKne3meq5aSn9XLyUdCD",
             "model_id": "eleven_flash_v2_5",
             "rate": "+10%",
         },
@@ -167,7 +167,7 @@ def generar_storyboard_2d(
         "duration_estimate_sec": 25,
         "voice": {
             "provider": "elevenlabs",
-            "voice_id": "nPczCjzI2devNBz1zQrb",
+            "voice_id": "IKne3meq5aSn9XLyUdCD",
             "model_id": "eleven_flash_v2_5",
             "rate": "+12%",
         },

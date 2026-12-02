@@ -10,7 +10,7 @@ Durante el **Modos 2 y 3 (Producción)** cuando el usuario elija la técnica **3
 
 ## Entradas
 - Guion validado (`evaluar_guion.py >= 80/100`) + dirección de arte 3D confirmada en el protocolo consultivo del Modos 2 y 3 (escala Macro/Micras/Atómica/Exploded View, materiales PBR protagonistas, atmósfera de iluminación, plataforma, duración y enfoque orgánico vs. comercial).
-- Voz configurada (principal Brian `nPczCjzI2devNBz1zQrb`, secundaria Charlie `IKne3meq5aSn9XLyUdCD`, modelo `eleven_flash_v2_5`, o alternativa elegida).
+- Voz configurada (principal Charlie `IKne3meq5aSn9XLyUdCD`, secundaria Brian `nPczCjzI2devNBz1zQrb`, modelo `eleven_flash_v2_5`, o alternativa elegida).
 - Activos compartidos de `studio-shared/assets/` y librería `video-studio-3d/shared-art-3d/`.
 
 ## Acciones y límites

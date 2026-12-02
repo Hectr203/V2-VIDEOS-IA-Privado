@@ -284,7 +284,7 @@ def list_2d_projects():
             "scene_count": len(scenes),
             "duration_seconds": duration_sec,
             "chapters": chapters[:5],
-            "voice": storyboard.get("voice", "nPczCjzI2devNBz1zQrb"),
+            "voice": storyboard.get("voice", "IKne3meq5aSn9XLyUdCD"),
             "has_contact_sheet": contact_sheet.exists(),
             "contact_sheet_url": f"{url_prefix}/renders/contact-sheet.jpg" if contact_sheet.exists() else None,
             "has_master": master_mp4.exists(),
