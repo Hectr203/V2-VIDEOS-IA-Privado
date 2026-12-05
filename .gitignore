@@ -88,11 +88,19 @@ Agencia_Principal/contexts/campaigns/*
 
 # Estilos visuales personales, personajes privados y skills privadas no compartidas
 studio-shared/estilos-privados/
+studio-shared/assets/personajes/lumi/
+studio-shared/assets/stickers/lumi/
 video-studio-2d/shared-art/privado/
 video-studio-3d/shared-art-3d/privado/
 video-studio-hybrid/shared-art-hybrid/privado/
+video-studio-hybrid/shared-art-hybrid/LumiMascot2DIn3D.tsx
 .agents/skills/privado-*/
 Agencia_Principal/skills/privado-*/
+
+# Recursos locales generados y copias activas de skills canónicas
+Agencia_Principal/catalogos/
+Agencia_Principal/.agencia/skills-activos/hybrid-3d-stickman-video/
+Agencia_Principal/.agencia/skills-activos/narrativa-viral-retencion/
 
 # ==============================================================================
 # MEDIA GENERADA, RENDERS Y PROYECTOS TEMPORALES (ESTUDIOS 2D / 3D / SHARED)
