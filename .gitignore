@@ -99,6 +99,9 @@ Agencia_Principal/skills/privado-*/
 # ==============================================================================
 studio-shared/assets/brand-private/*
 !studio-shared/assets/brand-private/README.md
+studio-shared/assets/iconos/dashboard-icons/
+studio-shared/assets/iconos/font-awesome/
+studio-shared/assets/iconos/catalogo.json
 studio-shared/node_modules
 studio-shared/mis-temas/*
 !studio-shared/mis-temas/README.md
