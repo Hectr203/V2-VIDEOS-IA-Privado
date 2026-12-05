@@ -1,0 +1,93 @@
+{
+  "default": "neutral",
+  "gestures": [
+    {
+      "id": "neutral",
+      "file": "neutral.svg",
+      "name": "Neutra relajada",
+      "meaning": "Pose estándar de reposo; dedos juntos y sueltos.",
+      "default": true,
+      "offensive": false
+    },
+    {
+      "id": "peace",
+      "file": "peace.svg",
+      "name": "Victoria / paz",
+      "meaning": "Índice y medio extendidos formando V.",
+      "default": false,
+      "offensive": false
+    },
+    {
+      "id": "horns",
+      "file": "horns.svg",
+      "name": "Cuernos / rock",
+      "meaning": "Índice y meñique extendidos; gesto culturalmente contextual.",
+      "default": false,
+      "offensive": false
+    },
+    {
+      "id": "thumbs-up-side",
+      "file": "thumbs-up-side.svg",
+      "name": "Pulgar arriba lateral",
+      "meaning": "Pulgar extendido con puño de perfil.",
+      "default": false,
+      "offensive": false
+    },
+    {
+      "id": "middle-finger-offensive",
+      "file": "middle-finger-offensive.svg",
+      "name": "Dedo medio (ofensivo)",
+      "meaning": "Dedo medio extendido; gesto obsceno. No usar como señalamiento ni pose neutral.",
+      "default": false,
+      "offensive": true
+    },
+    {
+      "id": "fist-front",
+      "file": "fist-front.svg",
+      "name": "Puño frontal",
+      "meaning": "Mano cerrada de frente.",
+      "default": false,
+      "offensive": false
+    },
+    {
+      "id": "ok-sign",
+      "file": "ok-sign.svg",
+      "name": "OK",
+      "meaning": "Pulgar e índice forman un círculo; puede variar de significado según cultura.",
+      "default": false,
+      "offensive": false
+    },
+    {
+      "id": "thumbs-up",
+      "file": "thumbs-up.svg",
+      "name": "Pulgar arriba",
+      "meaning": "Gesto de aprobación.",
+      "default": false,
+      "offensive": false
+    },
+    {
+      "id": "horns-tilted",
+      "file": "horns-tilted.svg",
+      "name": "Rock inclinado",
+      "meaning": "Variante inclinada del gesto de cuernos / rock.",
+      "default": false,
+      "offensive": false
+    },
+    {
+      "id": "thumbs-down",
+      "file": "thumbs-down.svg",
+      "name": "Pulgar abajo",
+      "meaning": "Gesto de desaprobación.",
+      "default": false,
+      "offensive": false
+    },
+    {
+      "id": "fist-side",
+      "file": "fist-side.svg",
+      "name": "Puño lateral",
+      "meaning": "Mano cerrada vista de lado.",
+      "default": false,
+      "offensive": false
+    }
+  ]
+}

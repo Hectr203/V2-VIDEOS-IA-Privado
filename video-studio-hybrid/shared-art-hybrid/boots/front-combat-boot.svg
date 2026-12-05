@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="340" viewBox="0 0 200 340" role="img" aria-labelledby="title desc">
+  <title id="title">Bota frontal de cordones</title>
+  <desc id="desc">Bota alta simétrica, vista frontal, con ojales circulares, cordones cruzados, puntera y suela con tacos.</desc>
+  <g stroke="#211f20" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M42 14 Q46 6 61 6 H139 Q154 6 158 14 L160 188 Q161 214 174 235 Q187 257 189 281 L190 307 Q190 318 179 318 H21 Q10 318 10 307 L11 281 Q13 257 26 235 Q39 214 40 188 Z" fill="#b09e70" stroke-width="10"/>
+    <path d="M69 44 Q100 34 131 44 L129 221 Q128 234 117 249 H83 Q72 234 71 221 Z" fill="#c3b181" stroke-width="5"/>
+    <g fill="none" stroke-width="8">
+      <path d="M58 67 L142 75 M142 99 L58 107 M58 131 L142 139 M142 163 L58 171 M58 195 L142 203 M142 227 L58 235"/>
+    </g>
+    <g fill="#e7ddc0" stroke-width="7">
+      <circle cx="58" cy="71" r="9"/><circle cx="142" cy="71" r="9"/>
+      <circle cx="58" cy="103" r="9"/><circle cx="142" cy="103" r="9"/>
+      <circle cx="58" cy="135" r="9"/><circle cx="142" cy="135" r="9"/>
+      <circle cx="58" cy="167" r="9"/><circle cx="142" cy="167" r="9"/>
+      <circle cx="58" cy="199" r="9"/><circle cx="142" cy="199" r="9"/>
+      <circle cx="58" cy="231" r="9"/><circle cx="142" cy="231" r="9"/>
+    </g>
+    <path d="M17 285 C18 235 51 215 100 215 C149 215 182 235 183 285 L183 301 H17 Z" fill="#b8a678" stroke-width="9"/>
+    <path d="M17 301 H183" fill="none" stroke-width="8"/>
+    <path d="M14 303 H186 V326 Q186 336 175 336 H158 L153 321 H144 L139 336 H113 L109 321 H98 L94 336 H68 L63 321 H53 L48 336 H25 Q14 336 14 326 Z" fill="#b09e70" stroke-width="9"/>
+  </g>
+</svg>

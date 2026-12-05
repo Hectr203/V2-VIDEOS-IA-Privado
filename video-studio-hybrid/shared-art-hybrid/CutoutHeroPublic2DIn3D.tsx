@@ -1,5 +1,6 @@
 import React, {useEffect, useMemo} from 'react';
 import * as THREE from 'three';
+import {drawFrontBoot} from './BootAssets';
 
 /**
  * EDICIÓN PÚBLICA (OPEN-CORE COMMUNITY EDITION) — `CutoutHeroPublic2DIn3D`
@@ -34,13 +35,24 @@ const ROLE_COLORS: Record<PublicHybridRole, {coat: string; hat: string; scaleY: 
   kid: {coat: '#dc2626', hat: '#dc2626', scaleY: 0.84},
 };
 
+const drawStickArm = (ctx: CanvasRenderingContext2D, sx: number, sy: number, ex: number, ey: number, frame: number, side: -1 | 1, ink: string, coat: string) => {
+  const bob = Math.sin(frame * 0.12 + (side === 1 ? 1.05 : 0)) * 5;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 11;
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey + bob); ctx.stroke();
+  ctx.strokeStyle = coat;
+  ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey + bob); ctx.stroke();
+};
+
 export const CutoutHeroPublic2DIn3D: React.FC<CutoutHeroPublic2DIn3DProps> = ({
   role = 'worker',
   position = [0, 0, 0],
   rotationY = 0,
   scale = 1,
   flipX = false,
-  pose = 'explaining',
+  pose = 'idle',
   speaking = false,
   f,
 }) => {
@@ -78,7 +90,7 @@ export const CutoutHeroPublic2DIn3D: React.FC<CutoutHeroPublic2DIn3DProps> = ({
     const mouthOpen = speaking ? 4 + Math.abs(Math.sin(f * 0.42)) * 9 : 2;
     const ink = '#1a1412';
 
-    // Piernas simples de 2 puntos + botas
+    // Piernas y botas integradas, simétricas y mirando al frente.
     ctx.strokeStyle = ink;
     ctx.lineWidth = 10;
     ctx.lineCap = 'round';
@@ -87,30 +99,24 @@ export const CutoutHeroPublic2DIn3D: React.FC<CutoutHeroPublic2DIn3DProps> = ({
     [-22, 22].forEach((lx) => {
       ctx.beginPath();
       ctx.moveTo(lx, -110);
-      ctx.lineTo(lx, -22);
+      ctx.lineTo(lx, -52);
       ctx.stroke();
-
-      ctx.fillStyle = '#5c2d16';
-      ctx.beginPath();
-      ctx.roundRect(lx - 15, -34, 34, 28, 7);
-      ctx.fill();
-      ctx.lineWidth = 4.5;
-      ctx.stroke();
-      ctx.lineWidth = 10;
+      drawFrontBoot(ctx, lx, -69, 36);
     });
 
     const coatTopY = -282 + breath;
     const coatBotY = -105;
-    const headY = -362 + breath;
+    // Head bottom touches the jacket top: no neck, no body overlap.
+    const headY = coatTopY - 64;
 
-    // Brazo izquierdo
-    const handL =
+    // Brazos rectos tipo palito: el ángulo indica el gesto y el extremo oscila arriba/abajo.
+    const armL =
       pose === 'celebrating'
         ? {x: -102, y: headY - 40}
         : pose === 'shocked'
         ? {x: -92, y: headY + 12}
         : {x: -96, y: coatTopY + 86};
-    const handR =
+    const armR =
       pose === 'pointing'
         ? {x: 138, y: coatTopY - 12}
         : pose === 'celebrating'
@@ -119,18 +125,7 @@ export const CutoutHeroPublic2DIn3D: React.FC<CutoutHeroPublic2DIn3DProps> = ({
         ? {x: 92, y: headY + 12}
         : {x: 104, y: coatTopY + 72};
 
-    ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.moveTo(-54, coatTopY + 26);
-    ctx.quadraticCurveTo(-88, coatTopY + 54, handL.x, handL.y);
-    ctx.stroke();
-
-    ctx.fillStyle = '#78350f';
-    ctx.beginPath();
-    ctx.arc(handL.x, handL.y, 14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 4.5;
-    ctx.stroke();
+    drawStickArm(ctx, -54, coatTopY + 26, armL.x, armL.y, f, -1, ink, cfg.coat);
 
     // Abrigo base
     ctx.fillStyle = cfg.coat;
@@ -164,8 +159,13 @@ export const CutoutHeroPublic2DIn3D: React.FC<CutoutHeroPublic2DIn3DProps> = ({
       ctx.translate(ex, headY + 2);
       ctx.scale(1, blink);
       ctx.beginPath();
-      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.arc(0, 0, 9.35, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-2.7, -3.2, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.arc(2.8, 2.7, 1.1, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
       ctx.restore();
     });
     ctx.lineWidth = 5;
@@ -194,19 +194,7 @@ export const CutoutHeroPublic2DIn3D: React.FC<CutoutHeroPublic2DIn3DProps> = ({
     ctx.lineWidth = 5.5;
     ctx.stroke();
 
-    // Brazo derecho
-    ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.moveTo(54, coatTopY + 26);
-    ctx.quadraticCurveTo(88, coatTopY + 54, handR.x, handR.y);
-    ctx.stroke();
-
-    ctx.fillStyle = '#78350f';
-    ctx.beginPath();
-    ctx.arc(handR.x, handR.y, 14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 4.5;
-    ctx.stroke();
+    drawStickArm(ctx, 54, coatTopY + 26, armR.x, armR.y, f, 1, ink, cfg.coat);
 
     ctx.restore();
     tex.needsUpdate = true;
