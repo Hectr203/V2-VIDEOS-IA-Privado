@@ -14,10 +14,12 @@ Opera bajo arquitectura **Open-Core** (`modular y editable`):
 
 ---
 
+> **Arquitectura obligatoria de escena:** aplicar siempre `hybrid-3d-stickman-video` (3 capas fotográficas independientes Fondo/Objetos/Personaje, 6 capas progresivas, psicología del color 60-30-10 y personaje stickman amigable). Ver `skills/hybrid-3d-stickman-video/SKILL.md`.
+
 ## Procedimiento Obligatorio
 1. **Crear proyecto oficial:** `python3 scripts/nuevo_video.py --estudio hybrid --canal <marca-activa> --slug <slug> --titulo "<Título>"`.
 2. **Escenario PBR + Mundo 3D (`HybridStage3D` + `HybridArchStreet3D`):** iluminación balanceada (`lightScale: 0.46`, `environmentIntensity: 0.36`, `exposure: 0.92`), arcos de piedra 3D, árboles ramificados 3D, fluidos parabólicos y bloques extruidos gigantes (`GiantExtrudedStat3D`).
-3. **Personajes 2D en Espacio 3D:** situados a `y = 0` sobre la calzada PBR con actualización determinista por `f` y sombra proyectada en `y = 0.018`.
+3. **Personajes 2D en Espacio 3D:** usar la silueta pública Stick-Hero sobre plano `THREE.CanvasTexture`, en `y = 0` y con sombra en `y = 0.018`. Como referencia para presentadores explicativos: torso esbelto con cintura sutil, cabeza circular o levemente ovalada, cabello alineado con el cráneo, ojos pequeños ovalados sin brillos grandes, y brazos flexibles animados con curvas Bézier deterministas. En tomas frontales, ambas botas deben mirar al espectador y conectarse visualmente con las piernas. Las gafas pueden usar cristal translúcido y reflejos discretos. Mantener piel, pelo, ropa y accesorios en una paleta emocional propia, neutral respecto a la marca del canal; no tomar sus colores del logotipo. No añadir orejas externas salvo petición expresa. Ajustar el tamaño del presentador para que el producto o mecanismo explicado conserve el protagonismo. Reservar los colores originales de la marca para logotipo, tipografía de marca y tarjeta oficial. Las mascotas aprobadas conservan únicamente su perfil visual autorizado.
 4. **Cinematografía 3D Fluida:** 3 sub-planos por escena (~2.2–2.8 s/plano) con interpolación `easeInOutCubic` en 14 frames.
 5. **Música Inteligente Libre de Copyright (YouTube Audio Library) + Mezcla 3-Bus:**
    - Curar con `python3 scripts/curar_musica_youtube_safe.py --historia "<tema y emoción>" --proyecto <slug> --preparar-destino <proyecto>/public/score.mp3`.

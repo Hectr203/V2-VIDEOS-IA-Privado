@@ -2,6 +2,8 @@
 
 Aplicar la [precedencia](precedencia.md) y el [contrato común](../agentes/contrato-agente.md).
 
+Aplicar también la [puerta común de calidad audiovisual](puerta-calidad-video.md) antes del render y la entrega.
+
 ## 1. Estándar Permanente (Modular y Editable) de Diseño 3D y Aislamiento Estricto (`video-studio-3d` vs `video-studio-2d`)
 - **Separación total de entornos:** Toda producción tridimensional con mallas, materiales físicos PBR, cámaras orbitales WebGL y simulaciones físicas/de capas reside exclusivamente en **`video-studio-3d/`** (Backend FastAPI en puerto `8010`, sin frontend web). Jamás mezclar proyectos 3D dentro de `video-studio-2d/`.
 - **Estándar Visual Permanente por Defecto (`estilo-cartoon-3d-pbr-dinamico`):** Todo nuevo video 3D explicativo, narrativo o de curiosidades adopta por defecto (manteniéndose siempre modular y editable para futuras mejoras) la línea visual, cinemática, física y sonora definida en [`estilo-cartoon-3d-pbr-dinamico`](../skills/estilo-cartoon-3d-pbr-dinamico/SKILL.md) (respaldada técnicamente por `StudioStage3D` y `estilo-estudio-3d-pbr` cuando se solicite fotorrealismo industrial puro):

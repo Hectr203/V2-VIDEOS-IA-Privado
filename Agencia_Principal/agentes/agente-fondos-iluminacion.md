@@ -29,6 +29,7 @@ Obligatorio en toda producción audiovisual (Modos 2 y 3) antes de generar las p
 - `dinamismo-visual-2d`
 - `diseno-miniaturas-identidad`
 - `motion-design`
+- `hybrid-3d-stickman-video`: Capa 1 Fondo + luz atmosférica y psicología del color 60-30-10 en escenas híbridas.
 
 ## 5. Riqueza Cromática y Capas Ambientales (Principios de Emil Kowalski)
 - **Prohibidos los tonos deslavados/pálidos por sobreexposición:** Mantener `exposure` entre `0.92` y `0.96` y `environmentIntensity` en `0.78` dentro de `StudioStage3D` para lograr colores profundos, saturados y vibrantes sin oscurecer el video.

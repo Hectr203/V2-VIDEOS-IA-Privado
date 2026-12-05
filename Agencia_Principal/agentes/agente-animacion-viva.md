@@ -36,6 +36,7 @@ Aplicar [selección común](../reglas/seleccion-skills.md). Descubrir y emplear 
 - `motion-design`: principios clásicos de Disney adaptados a código, curvas de aceleración y coreografía de movimiento.
 - `handdraw-skill`: animación determinista dibujada a mano, trazo a trazo y pizarras explicativas.
 - `animation-basics`: fundamentos de timing, espaciado y teoría del movimiento fluido.
+- `hybrid-3d-stickman-video`: rig del personaje stickman amigable 2D-en-3D (squash & stretch, follow-through, parpadeo) dentro de la Capa 3 en `video-studio-hybrid/`.
 
 ## Entrega
 - Rigs anatómicos con deformación elástica y cinemática en `src/art.tsx`.

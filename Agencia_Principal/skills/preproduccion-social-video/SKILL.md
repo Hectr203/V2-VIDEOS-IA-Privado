@@ -10,6 +10,7 @@ Orquestar toda la operación de contenido multimarca en **tres modos** claros, c
 
 - **Fuente única de prompts y preguntas:** el `README.md` de la raíz (secciones «Cómo deben preguntar las IA», «Banco de Preguntas», «Miniatura / Portada» y Prompts 1, 2 y 3). **No duplicar preguntas aquí.**
 - **Contrato operativo:** `Agencia_Principal/asistente-principal.md`.
+- **Narrativa obligatoria en toda idea o producción de video:** aplicar `Agencia_Principal/skills/narrativa-viral-retencion/SKILL.md` antes del guion final o storyboard. Registrar audiencia, objetivo, promesa, gancho, mapa de beats/re-hooks, payoff, etapa TOFU/MOFU/BOFU y CTA cuando correspondan. No garantizar viralidad ni conversiones.
 - **Lectura previa ineludible (los 3 modos):**
   1. `python3 Agencia_Principal/scripts/agencia.py marcas listar` → seleccionar o crear `<marca>`.
   2. Leer exclusivamente `Agencia_Principal/contexts/brands/<marca>/` (`voz_y_tono.md`, `identidad_visual.md`, `ejemplos_dorados.md`, `registro_fuentes_y_estado.md` y `auditorias/`) y `Agencia_Principal/skills/`.
@@ -33,11 +34,11 @@ Orquestar toda la operación de contenido multimarca en **tres modos** claros, c
 ### Modo 2 · Producción Guiada
 1. Descubrimiento de marca + listado de ideas recomendadas pendientes (`auditar_monetizacion.py --marca <marca> --listar-ideas`) si el usuario quiere elegir una. **Sin guion ni código antes de las preguntas.**
 2. Preguntas en orden: `M1` → `M2` → `A1` → `A2` → `A3` (+`A3a`/`A3b` con ElevenLabs: `elevenlabs_cli.py modelos` y `voces`) → `A4` (multi) → `A5` → `A6` → `A6a` → `B` según `A1` → `C1` → `C2`.
-3. Puertas con «sí» del usuario: **Brief** → **Guion** (`scripts/nuevo_video.py --canal <marca> --desde-idea <N>` o `--estudio --slug --titulo`, `evaluar_guion.py >= 80/100`, 3 titulares de miniatura A/B/C) → **Imagen** (aviso de créditos + `prepare.py` + `render.mjs --stills` → `renders/contact-sheet.jpg`) → **Entrega** (`render.mjs` + `renders/qa_audio.json` EBU R128 PASS + miniatura(s) + copy 4 redes).
+3. Puertas con «sí» del usuario: **Brief** → **Guion** (aplicar primero `narrativa-viral-retencion`, luego `scripts/nuevo_video.py --canal <marca> --desde-idea <N>` o `--estudio --slug --titulo`, `evaluar_guion.py >= 80/100`, 3 titulares de miniatura A/B/C) → **Imagen** (aviso de créditos + `prepare.py` + `render.mjs --stills` → `renders/contact-sheet.jpg`) → **Entrega** (`render.mjs` + `renders/qa_audio.json` EBU R128 PASS + miniatura(s) + copy 4 redes).
 
 ### Modo 3 · Piloto Automático
 1. Preguntas mínimas: `M1`, `M2`, tema (o `#N` / `IDEA RECOMENDADA` / `SORPRÉNDEME`), `A1`, `A2`, `A3` (+`A3a/A3b`), `A4`, `A6a`. El resto usa lo Recomendado.
-2. Loop autónomo: selección de idea pendiente (`auditar_monetizacion.py --marca <marca> --listar-ideas --json`) si aplica → verdad (real con 2 fuentes en `Agencia_Principal/contexts/brands/<marca>/fuentes-<slug>.md`, o ficción declarada) → scaffolding (`python3 scripts/nuevo_video.py`) → guion VERDE (`evaluar_guion.py >= 80/100`, máx. 3 reescrituras) → voz (`prepare.py`) y audio anti-repetición → autocrítica visual de `renders/contact-sheet.jpg` → miniatura(s) personalizada(s) → render final + QA EBU R128 (`renders/qa_audio.json`) → entrega.
+2. Loop autónomo: selección de idea pendiente (`auditar_monetizacion.py --marca <marca> --listar-ideas --json`) si aplica → verdad (real con 2 fuentes en `Agencia_Principal/contexts/brands/<marca>/fuentes-<slug>.md`, o ficción declarada) → aplicar `narrativa-viral-retencion` y registrar promesa, beats/re-hooks, payoff y CTA pertinente → scaffolding (`python3 scripts/nuevo_video.py`) → guion VERDE (`evaluar_guion.py >= 80/100`, máx. 3 reescrituras) → voz (`prepare.py`) y audio anti-repetición → autocrítica visual de `renders/contact-sheet.jpg` → miniatura(s) personalizada(s) → render final + QA EBU R128 (`renders/qa_audio.json`) → entrega.
 3. Límites: no publicar, no pauta, no exceder saldo ElevenLabs, sin personajes con copyright, sin inventar datos reales, sin mezclar marcas.
 
 ## Miniatura (obligatoria en 2 y 3)

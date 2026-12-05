@@ -10,7 +10,7 @@ Este documento es el mapa técnico accesible para que **cualquier inteligencia a
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **2D Ilustrado + 2.5D** | `video-studio-2d/` | `--estudio 2d` | `video-studio-2d/shared-art/illustrated-2d/` | `video-studio-2d/shared-art/privado/` | [agente-animador-2d](../../agentes/agente-animador-2d.md) | `estilo-ilustrado-2d-dinamico` (+ `dinamismo-visual-2d`) |
 | **3D PBR Dinámico / Producto** | `video-studio-3d/` | `--estudio 3d` | `video-studio-3d/shared-art-3d/` | `video-studio-3d/shared-art-3d/privado/` | [agente-animador-3d](../../agentes/agente-animador-3d.md) | `estilo-cartoon-3d-pbr-dinamico` / `estilo-estudio-3d-pbr` |
-| **Híbrido 2D + 3D** | `video-studio-hybrid/` | `--estudio hybrid` | `video-studio-hybrid/shared-art-hybrid/` | `video-studio-hybrid/shared-art-hybrid/privado/` | [agente-animador-hibrido](../../agentes/agente-animador-hibrido.md) | `estilo-hibrido-2d-3d-dinamico` |
+| **Híbrido 2D + 3D** | `video-studio-hybrid/` | `--estudio hybrid` | `video-studio-hybrid/shared-art-hybrid/` | `video-studio-hybrid/shared-art-hybrid/privado/` | [agente-animador-hibrido](../../agentes/agente-animador-hibrido.md) | `hybrid-3d-stickman-video` (obligatoria) + `estilo-hibrido-2d-3d-dinamico` |
 
 ### Reglas de convivencia entre estudios
 - **Aislamiento de proyectos:** cada estudio guarda sus proyectos bajo `<estudio>/projects/<slug-marca>/<YYYY-MM-DD>/<slug-video>/` (nunca en la raíz de `projects/`).
@@ -26,7 +26,7 @@ Este documento es el mapa técnico accesible para que **cualquier inteligencia a
 | **0. Onboarding de Empresa / Marca X** | [asistente-principal](../../asistente-principal.md) | `preproduccion-social-video` | `python3 Agencia_Principal/scripts/agencia.py marcas listar` / `crear` |
 | **1. Ideas, Auditoría y Guion (`>= 80/100`)** | [agente-estratega-narrativo](../../agentes/agente-estratega-narrativo.md) + [redes-sociales](../../agentes/redes-sociales.md) | `estrategia-narrativa-ganchos-retencion`, `monetizacion-multiplataforma-canales`, `produccion-comercial-anuncios` | `auditar_monetizacion.py` + `evaluar_guion.py` |
 | **2. Dirección Visual, Ritmo y Audio** | [agente-director-audiovisual](../../agentes/agente-director-audiovisual.md) | `make-awesome-video`, `video-shotcraft`, `earshot`, `real-sfx`, `openverse-audio` | `python3 scripts/curar_musica_youtube_safe.py` |
-| **3. Producción 2D / 3D / Híbrido** | `agente-animador-2d` / `agente-animador-3d` / `agente-animador-hibrido` | `estilo-ilustrado-2d-dinamico` / `estilo-cartoon-3d-pbr-dinamico` / `estilo-hibrido-2d-3d-dinamico`, `remotion-best-practices`, `remotion-render` | `scripts/nuevo_video.py` → `prepare.py` → `render.mjs` |
+| **3. Producción 2D / 3D / Híbrido** | `agente-animador-2d` / `agente-animador-3d` / `agente-animador-hibrido` | `estilo-ilustrado-2d-dinamico` / `estilo-cartoon-3d-pbr-dinamico` / `hybrid-3d-stickman-video` + `estilo-hibrido-2d-3d-dinamico`, `remotion-best-practices`, `remotion-render` | `scripts/nuevo_video.py` → `prepare.py` → `render.mjs` |
 | **4. Portada / Miniatura** | [agente-disenador-miniaturas](../../agentes/agente-disenador-miniaturas.md) | `diseno-miniaturas-identidad` | `node <proyecto>/render.mjs --thumbnail` |
 | **5. QA Visual y Acústico EBU R128** | [agente-qa-remotion](../../agentes/agente-qa-remotion.md) | `remotion-render-qa`, `earshot` | `render.mjs --stills` → `masterizar_audio_video.py` (`qa_audio.json`) |
 

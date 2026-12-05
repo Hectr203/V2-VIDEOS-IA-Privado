@@ -120,6 +120,7 @@
     "agente-animador-hibrido": {
       "archivo": "agentes/agente-animador-hibrido.md",
       "skills": [
+        "hybrid-3d-stickman-video",
         "estilo-hibrido-2d-3d-dinamico",
         "produccion-comercial-anuncios",
         "remotion-best-practices",
@@ -175,7 +176,8 @@
         "earshot",
         "real-sound",
         "real-sfx",
-        "openverse-audio"
+        "openverse-audio",
+        "hybrid-3d-stickman-video"
       ]
     },
     "agente-estilo-vox": {
@@ -194,7 +196,8 @@
         "character-animation-engine",
         "motion-design",
         "handdraw-skill",
-        "animation-basics"
+        "animation-basics",
+        "hybrid-3d-stickman-video"
       ]
     },
     "agente-estratega-narrativo": {
@@ -229,7 +232,8 @@
         "animacion-3d-remotion-estetica",
         "dinamismo-visual-2d",
         "diseno-miniaturas-identidad",
-        "motion-design"
+        "motion-design",
+        "hybrid-3d-stickman-video"
       ]
     }
   }

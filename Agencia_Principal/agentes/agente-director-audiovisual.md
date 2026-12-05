@@ -18,7 +18,7 @@ Durante los **Modos 2 y 3 (Producción)**, tras confirmarse la marca/empresa act
 - **Dirección coherente según estudio seleccionado:**
   - En **`video-studio-2d/`** (`agente-animador-2d.md`): Aplicar `estilo-ilustrado-2d-dinamico` (estándar ilustrado 2D + arquitectura 2.5D Open-Core) o `estilo-cartoon-editorial-3d` + `dinamismo-visual-2d`, siempre con personajes y activos 100 % originales *IP-Safe* creados desde cero y micro-cambios de cámara cada `1.5–2.5 s`.
   - En **`video-studio-3d/`** (`agente-animador-3d.md`): Aplicar `estilo-cartoon-3d-pbr-dinamico` (storytelling 3D PBR dinámico) o `estilo-estudio-3d-pbr` (producto/ingeniería en micras), variando ángulo/escala cada `2–4 s` sin *beauty shots* estáticos.
-  - En **`video-studio-hybrid/`** (`agente-animador-hibrido.md`): Aplicar `estilo-hibrido-2d-3d-dinamico` (mundos y cámaras 3D PBR + personajes 2D cutout con sombras reales en espacio 3D) y transiciones `easeInOutCubic` cada `2.0–2.8 s`.
+  - En **`video-studio-hybrid/`** (`agente-animador-hibrido.md`): Aplicar obligatoriamente `hybrid-3d-stickman-video` (escena por 3 capas fotográficas + psicología del color) junto con `estilo-hibrido-2d-3d-dinamico` (mundos y cámaras 3D PBR + personajes 2D cutout con sombras reales en espacio 3D) y transiciones `easeInOutCubic` cada `2.0–2.8 s`.
 - **Dirección de Comerciales (`produccion-comercial-anuncios`):** En formato publicitario (15s/30s/60s), garantizar que el mayor impacto visual ocurra en `0–3 s`, animar el beneficio tangible del producto y diseñar las 3 variantes de apertura para test A/B.
 - **Volumen Ágil de Escenas y Cero Síndrome PowerPoint (MANDATORIO):** Prohibido condensar videos en pocos planos estáticos de 20 s o mantener elementos inmóviles más de `3 s` (`90` frames a 30 fps). Desglosar en escenas ágiles de `6–10 s` (o beats de `3–5 s` en comerciales) con puentes visuales motivados.
 - **Identidad de Cierre Condicional:** Activar `ConditionalBrandOutro2D` / `ConditionalBrandOutro3D` o tarjeta oficial de cierre únicamente con la paleta y logotipo configurados para la marca activa en `Agencia_Principal/contexts/brands/<marca-activa>/`, aislado de subtítulos; en comerciales o marcas externas usar su propio *end-card*.
@@ -35,6 +35,7 @@ Aplicar [selección común](../reglas/seleccion-skills.md). Descubrir y emplear 
 - `estilo-ilustrado-2d-dinamico`: estándar Open-Core de animación 2D ilustrada + 2.5D en `video-studio-2d/`.
 - `estilo-cartoon-3d-pbr-dinamico`: estándar de storytelling 3D PBR dinámico en `video-studio-3d/`.
 - `estilo-hibrido-2d-3d-dinamico`: estándar Open-Core híbrido 2D+3D en `video-studio-hybrid/`.
+- `hybrid-3d-stickman-video`: escenas híbridas por capas Fondo/Objetos/Personaje, colorimetría y personaje amigable (obligatoria en `video-studio-hybrid/`).
 - `make-awesome-video`: dirección pro-level de motion graphics, descomposición plano a plano, *beat sync* y notas de cámara.
 - `video-shotcraft`: tarjetas de recetas de planos (*shot cards*) y sincronización de SFX.
 - `documentary-narrative-engine`: estructura dramática, ganchos de retención y beats narrativos.
