@@ -150,6 +150,7 @@ def cmd_convertir(args: argparse.Namespace) -> int:
     protect = float(preset.get("protect", 0.48))
     volume_envelope = float(preset.get("volume_envelope", 0.25))
     pre_gain = preset.get("pre_gain_db", -6)
+    velocidad = float(args.velocidad if args.velocidad is not None else preset.get("velocidad_pre", 1.25))
     deesser_pre = preset.get("deesser_pre", "equalizer=f=6800:t=q:w=1.4:g=-6,equalizer=f=8500:t=q:w=1.5:g=-5")
     post_eq = preset.get("post_eq", "equalizer=f=3000:t=q:w=1.2:g=1.5,equalizer=f=6800:t=q:w=1.5:g=-3")
     target_lufs = float(preset.get("target_lufs", -18.5))
@@ -157,7 +158,14 @@ def cmd_convertir(args: argparse.Namespace) -> int:
     with tempfile.TemporaryDirectory() as td:
         pre_wav = Path(td) / "pre.wav"
         raw_wav = Path(td) / "raw.wav"
-        pre_af = f"volume={pre_gain}dB,{deesser_pre}" if deesser_pre else f"volume={pre_gain}dB"
+        pre_filters = []
+        if abs(velocidad - 1.0) > 0.01:
+            clamped = max(0.5, min(2.0, velocidad))
+            pre_filters.append(f"atempo={clamped:.3f}")
+        pre_filters.append(f"volume={pre_gain}dB")
+        if deesser_pre:
+            pre_filters.append(deesser_pre)
+        pre_af = ",".join(pre_filters)
         subprocess.run(
             ["ffmpeg", "-y", "-i", str(in_path), "-af", pre_af, "-ar", "48000", "-ac", "1", str(pre_wav), "-loglevel", "error"],
             check=True,
@@ -192,7 +200,7 @@ def cmd_convertir(args: argparse.Namespace) -> int:
             ["ffmpeg", "-y", "-i", str(raw_wav), "-af", post_af, "-b:a", "192k", str(out_path), "-loglevel", "error"],
             check=True,
         )
-    print(f"✅ Audio convertido con '{args.modelo}' (pitch={pitch}, f0={f0_method}): {out_path}")
+    print(f"✅ Audio convertido con '{args.modelo}' (vel={velocidad:.2f}x, pitch={pitch}, f0={f0_method}): {out_path}")
     return 0
 
 
@@ -221,6 +229,7 @@ def main() -> int:
     p_conv.add_argument("--genero-origen", choices=("masculina", "femenina"), default="masculina")
     p_conv.add_argument("--pitch", type=int, default=None)
     p_conv.add_argument("--index-rate", type=float, default=None)
+    p_conv.add_argument("--velocidad", type=float, default=None, help="Factor de velocidad previo a Applio (default: 1.25)")
     p_conv.set_defaults(func=cmd_convertir)
 
     args = parser.parse_args()
