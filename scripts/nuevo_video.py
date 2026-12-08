@@ -1622,13 +1622,240 @@ def write_subtitles_srt(scenes_tl: list[dict], srt_path: Path) -> None:
     srt_path.write_text("\n".join(blocks), encoding="utf-8")
 
 
+def _find_applio_root() -> Path | None:
+    for candidate in (REPO_ROOT / "Applio", REPO_ROOT / "studio-shared" / "tools" / "Applio"):
+        if (candidate / "core.py").is_file():
+            return candidate
+    return None
+
+
+def list_applio_models() -> dict[str, dict[str, str]]:
+    """Descubre dinámicamente modelos RVC v2 locales (.pth + .index) sin hardcodear voces privadas."""
+    root = _find_applio_root()
+    if root is None:
+        return {}
+    logs_dir = root / "logs"
+    if not logs_dir.is_dir():
+        return {}
+    found: dict[str, dict[str, str]] = {}
+    for entry in sorted(logs_dir.iterdir()):
+        if not entry.is_dir():
+            continue
+        pths = [
+            p for p in sorted(entry.glob("*.pth"))
+            if not re.match(r"^[GD]_\d+\.pth$", p.name)
+        ]
+        if not pths:
+            continue
+        best_pth = pths[-1]
+        idxs = sorted(entry.glob("*.index"))
+        found[entry.name] = {
+            "pth": str(best_pth),
+            "index": str(idxs[-1]) if idxs else "",
+            "dir": str(entry),
+        }
+    return found
+
+
+def synthesize_applio(
+    scene_id: str,
+    text: str,
+    voice_cfg: dict,
+    model_name: str | None = None,
+    pitch: int = 0,
+    index_rate: float = 0.35,
+    protect: float = 0.48,
+    volume_envelope: float = 0.25,
+    f0_method: str = "fcpe",
+    formant_timbre: float | None = None,
+) -> dict | None:
+    """Genera voz base gratuita con Edge-TTS (con marcas por palabra) y convierte el timbre localmente con Applio RVC v2."""
+    applio_root = _find_applio_root()
+    models = list_applio_models()
+    if applio_root is None or not models:
+        print(f"⚠️ Applio o modelos locales no encontrados para '{scene_id}'; fallback a edge-tts.")
+        return None
+
+    chosen = (model_name or str(voice_cfg.get("applio_model") or "")).strip()
+    if chosen not in models:
+        if chosen:
+            print(f"⚠️ Modelo Applio '{chosen}' no encontrado (disponibles: {', '.join(models.keys())}).")
+        chosen = next(iter(models.keys()))
+
+    model_info = models[chosen]
+    base_cfg = dict(voice_cfg)
+    base_cfg.setdefault("edge_voice", "es-CL-LorenzoNeural")
+    base_cfg.setdefault("rate", "+12%")
+    base_nar = synthesize_edge_tts(scene_id, text, base_cfg)
+    if not base_nar or not base_nar.get("audio"):
+        return base_nar
+
+    base_audio = PUBLIC / str(base_nar["audio"])
+    py_bin = applio_root / ".venv" / "bin" / "python"
+    if not py_bin.is_file():
+        py_bin = Path(sys.executable)
+
+    # Pre-acondicionamiento anti-saturación + de-esser antes de Applio (evita siseo en las S)
+    pre_clean = PUBLIC / f"{scene_id}_pre_applio.wav"
+    subprocess.run([
+        "ffmpeg", "-y", "-v", "error",
+        "-i", str(base_audio),
+        "-ar", "40000", "-ac", "1",
+        "-af", (
+            "highpass=f=85,"
+            "equalizer=f=6800:width_type=q:width=1.4:g=-6,"
+            "equalizer=f=8500:width_type=q:width=1.5:g=-5,"
+            "lowpass=f=11500,"
+            "acompressor=threshold=-20dB:ratio=2.2:attack=10:release=120,"
+            "volume=-6dB,alimiter=limit=-6.0dB:attack=5:release=50"
+        ),
+        str(pre_clean),
+    ], check=False)
+    infer_input = pre_clean if pre_clean.is_file() and pre_clean.stat().st_size > 512 else base_audio
+
+    out_converted = PUBLIC / f"{scene_id}_applio_raw.wav"
+    cmd = [
+        str(py_bin),
+        str(applio_root / "core.py"),
+        "infer",
+        "--input-path", str(infer_input),
+        "--output-path", str(out_converted),
+        "--pth-path", model_info["pth"],
+        "--index-path", model_info["index"],
+        "--pitch", str(pitch),
+        "--index-rate", str(index_rate),
+        "--protect", str(protect),
+        "--volume-envelope", str(volume_envelope),
+        "--f0-method", str(f0_method),
+        "--embedder-model", "contentvec",
+        "--export-format", "WAV",
+    ]
+    if formant_timbre is not None:
+        cmd += ["--formant-shifting", "--formant-qfrency", "1.0", "--formant-timbre", str(formant_timbre)]
+    res = subprocess.run(cmd, cwd=str(applio_root), capture_output=True, text=True)
+    if pre_clean.is_file():
+        pre_clean.unlink(missing_ok=True)
+    if res.returncode != 0 or not out_converted.is_file() or out_converted.stat().st_size < 512:
+        print(f"⚠️ Applio falló en '{scene_id}': {(res.stderr or res.stdout)[-240:]}")
+        return base_nar
+
+    # Post-pulido suave (presencia cálida + de-esser ligero + normalización limpia sin saturación)
+    subprocess.run([
+        "ffmpeg", "-y", "-v", "error",
+        "-i", str(out_converted),
+        "-af", "equalizer=f=3200:width_type=q:width=1.2:g=1.5,equalizer=f=6800:width_type=q:width=1.5:g=-3,loudnorm=I=-18.5:TP=-2.0:LRA=8",
+        "-c:a", "libmp3lame", "-q:a", "2",
+        str(base_audio),
+    ], check=True)
+    out_converted.unlink(missing_ok=True)
+    dur = probe_duration(base_audio) or float(base_nar.get("duration") or 0.0)
+    return {
+        **base_nar,
+        "duration": round(dur, 3),
+        "provider": f"applio:{chosen}",
+    }
+
+
+def synthesize_cartesia(scene_id: str, text: str, voice_cfg: dict) -> dict | None:
+    """Sintetiza vía CartesiaGateway (Sonic) con rotación multi-cuenta y caché."""
+    try:
+        sys.path.insert(0, str(REPO_ROOT / "video-studio-2d"))
+        from backend.services.cartesia_gateway import CartesiaGateway
+    except Exception as exc:
+        print(f"⚠️ No se pudo importar CartesiaGateway ({exc}); fallback a edge-tts.")
+        return None
+    gw = CartesiaGateway()
+    if not gw.has_keys:
+        print("⚠️ Sin claves CARTESIA_API_KEY_* configuradas; fallback a edge-tts.")
+        return None
+    try:
+        res = gw.synthesize_with_failover(
+            text=text,
+            voice_id=voice_cfg.get("cartesia_voice_id") or voice_cfg.get("voice_id") or None,
+            model_id=voice_cfg.get("cartesia_model_id") or None,
+            language=str(voice_cfg.get("language") or "es"),
+        )
+        out_mp3 = PUBLIC / f"{scene_id}.mp3"
+        out_mp3.write_bytes(res["audio_bytes"])
+        dur = probe_duration(out_mp3) or max(2.5, len(text.split()) / 2.6)
+        return {
+            "audio": out_mp3.name,
+            "duration": round(dur, 3),
+            "words": estimate_word_timings(text, dur),
+            "provider": f"cartesia:{res['account']}",
+        }
+    except Exception as exc:
+        print(f"⚠️ Cartesia falló en '{scene_id}' ({exc}); fallback a edge-tts.")
+        return None
+
+
+def synthesize_hume(scene_id: str, text: str, voice_cfg: dict) -> dict | None:
+    """Sintetiza vía HumeGateway (Octave TTS) con rotación multi-cuenta y dirección emocional."""
+    try:
+        sys.path.insert(0, str(REPO_ROOT / "video-studio-2d"))
+        from backend.services.hume_gateway import HumeGateway
+    except Exception as exc:
+        print(f"⚠️ No se pudo importar HumeGateway ({exc}); fallback a edge-tts.")
+        return None
+    gw = HumeGateway()
+    if not gw.has_keys:
+        print("⚠️ Sin claves HUME_API_KEY_* configuradas; fallback a edge-tts.")
+        return None
+    try:
+        res = gw.synthesize_with_failover(
+            text=text,
+            voice_id=voice_cfg.get("hume_voice_id") or None,
+            description=voice_cfg.get("style_prompt") or None,
+        )
+        out_mp3 = PUBLIC / f"{scene_id}.mp3"
+        out_mp3.write_bytes(res["audio_bytes"])
+        dur = probe_duration(out_mp3) or max(2.5, len(text.split()) / 2.6)
+        return {
+            "audio": out_mp3.name,
+            "duration": round(dur, 3),
+            "words": estimate_word_timings(text, dur),
+            "provider": f"hume:{res['account']}",
+        }
+    except Exception as exc:
+        print(f"⚠️ Hume AI falló en '{scene_id}' ({exc}); fallback a edge-tts.")
+        return None
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=f"Preparar voz, timeline y música para {SLUG} ({ESTUDIO}).")
     parser.add_argument(
         "--proveedor",
-        choices=["auto", "elevenlabs", "edge-tts"],
+        choices=["auto", "elevenlabs", "cartesia", "hume", "edge-tts", "applio"],
         default="auto",
         help="Proveedor de voz TTS (default: auto desde storyboard.json)",
+    )
+    parser.add_argument(
+        "--modelo-applio",
+        default=None,
+        help="Nombre de carpeta del modelo RVC v2 local dentro de Applio/logs/",
+    )
+    parser.add_argument(
+        "--pitch-applio",
+        type=int,
+        default=0,
+        help="Ajuste de tono en semitonos para Applio (-24 a 24, default: 0)",
+    )
+    parser.add_argument(
+        "--index-rate",
+        type=float,
+        default=0.35,
+        help="Influencia del archivo .index en Applio (0.0 a 1.0, default: 0.35)",
+    )
+    parser.add_argument(
+        "--formant-timbre",
+        type=float,
+        default=None,
+        help="Ajuste opcional de formante/timbre en Applio (ej. 1.06 para tono alegre/enérgico)",
+    )
+    parser.add_argument(
+        "--listar-modelos-applio",
+        action="store_true",
+        help="Lista los modelos locales de Applio detectados en esta máquina y sale",
     )
     parser.add_argument(
         "--audio-externo",
@@ -1642,6 +1869,16 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    if args.listar_modelos_applio:
+        models = list_applio_models()
+        if not models:
+            print("No se detectaron modelos RVC v2 locales en Applio/logs/.")
+        else:
+            print("=== MODELOS LOCALES APPLIO DETECTADOS ===")
+            for name, info in models.items():
+                print(f"  - {name} | pth={Path(info['pth']).name} | index={Path(info['index']).name if info['index'] else 'N/A'}")
+        return
+
     if not STORYBOARD.is_file():
         raise FileNotFoundError(f"No existe storyboard.json en {STORYBOARD}")
 
@@ -1653,9 +1890,9 @@ def main() -> None:
     provider = args.proveedor
     if provider == "auto":
         sb_prov = str(voice_cfg.get("provider") or "elevenlabs").strip().lower()
-        provider = sb_prov if sb_prov in ("elevenlabs", "edge-tts") else "elevenlabs"
+        provider = sb_prov if sb_prov in ("elevenlabs", "cartesia", "hume", "edge-tts", "applio") else "elevenlabs"
 
-    print(f"🎙️ Preparando audio y timeline para {SLUG} ({ESTUDIO})...")
+    print(f"🎙️ Preparando audio y timeline para {SLUG} ({ESTUDIO}) [proveedor={provider}]...")
     if args.audio_externo:
         narrations = process_external_audio(Path(args.audio_externo).expanduser().resolve(), scenes)
     elif args.sin_red:
@@ -1672,7 +1909,21 @@ def main() -> None:
             scene_id = str(sc.get("scene_id") or sc.get("id") or f"scene_{idx:02d}")
             dialogue = str(sc.get("dialogue") or sc.get("text") or "")
             nar = None
-            if provider == "elevenlabs":
+            if provider == "applio":
+                nar = synthesize_applio(
+                    scene_id,
+                    dialogue,
+                    voice_cfg,
+                    model_name=args.modelo_applio,
+                    pitch=args.pitch_applio,
+                    index_rate=args.index_rate,
+                    formant_timbre=args.formant_timbre,
+                )
+            elif provider == "cartesia":
+                nar = synthesize_cartesia(scene_id, dialogue, voice_cfg)
+            elif provider == "hume":
+                nar = synthesize_hume(scene_id, dialogue, voice_cfg)
+            elif provider == "elevenlabs":
                 nar = synthesize_elevenlabs(scene_id, dialogue, voice_cfg)
             if nar is None:
                 nar = synthesize_edge_tts(scene_id, dialogue, voice_cfg)

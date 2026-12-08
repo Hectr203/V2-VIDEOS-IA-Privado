@@ -33,11 +33,11 @@ Orquestar toda la operación de contenido multimarca en **tres modos** claros, c
 
 ### Modo 2 · Producción Guiada
 1. Descubrimiento de marca + listado de ideas recomendadas pendientes (`auditar_monetizacion.py --marca <marca> --listar-ideas`) si el usuario quiere elegir una. **Sin guion ni código antes de las preguntas.**
-2. Preguntas en orden: `M1` → `M2` → `A1` → `A2` → `A3` (+`A3a`/`A3b` con ElevenLabs: `elevenlabs_cli.py modelos` y `voces`) → `A4` (multi) → `A5` → `A6` → `A6a` → `B` según `A1` → `C1` → `C2`.
+2. Preguntas en orden: `M1` → `M2` → `A1` → `A2` → `A3` (proveedor TTS: Cartesia / ElevenLabs / Hume AI / Edge-TTS) → `A3a`/`A3b` (modelo, voz o emoción según proveedor) → `A3c` (post-procesamiento opcional con Applio RVC v2 listando `scripts/applio_cli.py listar`) → `A4` (multi) → `A5` → `A6` → `A6a` → `B` según `A1` → `C1` → `C2`.
 3. Puertas con «sí» del usuario: **Brief** → **Guion** (aplicar primero `narrativa-viral-retencion`, luego `scripts/nuevo_video.py --canal <marca> --desde-idea <N>` o `--estudio --slug --titulo`, `evaluar_guion.py >= 80/100`, 3 titulares de miniatura A/B/C) → **Imagen** (aviso de créditos + `prepare.py` + `render.mjs --stills` → `renders/contact-sheet.jpg`) → **Entrega** (`render.mjs` + `renders/qa_audio.json` EBU R128 PASS + miniatura(s) + copy 4 redes).
 
 ### Modo 3 · Piloto Automático
-1. Preguntas mínimas: `M1`, `M2`, tema (o `#N` / `IDEA RECOMENDADA` / `SORPRÉNDEME`), `A1`, `A2`, `A3` (+`A3a/A3b`), `A4`, `A6a`. El resto usa lo Recomendado.
+1. Preguntas mínimas: `M1`, `M2`, tema (o `#N` / `IDEA RECOMENDADA` / `SORPRÉNDEME`), `A1`, `A2`, `A3` (proveedor TTS), `A3a`/`A3b` (modelo/voz/tono), `A3c` (Applio RVC v2 opcional), `A4`, `A6a`. El resto usa lo Recomendado.
 2. Loop autónomo: selección de idea pendiente (`auditar_monetizacion.py --marca <marca> --listar-ideas --json`) si aplica → verdad (real con 2 fuentes en `Agencia_Principal/contexts/brands/<marca>/fuentes-<slug>.md`, o ficción declarada) → aplicar `narrativa-viral-retencion` y registrar promesa, beats/re-hooks, payoff y CTA pertinente → scaffolding (`python3 scripts/nuevo_video.py`) → guion VERDE (`evaluar_guion.py >= 80/100`, máx. 3 reescrituras) → voz (`prepare.py`) y audio anti-repetición → autocrítica visual de `renders/contact-sheet.jpg` → miniatura(s) personalizada(s) → render final + QA EBU R128 (`renders/qa_audio.json`) → entrega.
 3. Límites: no publicar, no pauta, no exceder saldo ElevenLabs, sin personajes con copyright, sin inventar datos reales, sin mezclar marcas.
 

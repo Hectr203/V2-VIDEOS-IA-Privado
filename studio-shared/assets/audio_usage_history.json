@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T17:00:16",
+  "updated_at": "2026-12-05T14:24:29",
   "usos_por_pista": {
     "music/Mix - Música De Fondo Para Videos y Presentaciones/12 - Música De Fondo Inspiradora y Dramática Para Videos.mp3": 3,
     "music/Mix - Música De Fondo Para Videos y Presentaciones/05 - Música de Fondo Energética y Positiva para Videos.mp3": 3,
@@ -32,9 +32,15 @@
     "music/Mix - Música De Fondo Para Videos y Presentaciones/10 - Música De Fondo Para Videos Corporativos y de Emprendimiento.mp3": 1,
     "music/YouTube_Audio_Library_Safe/Amazing Plan - Kevin MacLeod.mp3": 1,
     "music/YouTube_Audio_Library_Safe/Life of Riley - Kevin MacLeod.mp3": 1,
-    "music/YouTube_Audio_Library_Safe/Carefree - Kevin MacLeod.mp3": 1
+    "music/YouTube_Audio_Library_Safe/Carefree - Kevin MacLeod.mp3": 1,
+    "music/YouTube_Audio_Library_Safe/Investigations - Kevin MacLeod.mp3": 1
   },
   "recientes": [
+    {
+      "proyecto": "iceberg-hibridos-animales",
+      "file": "music/YouTube_Audio_Library_Safe/Investigations - Kevin MacLeod.mp3",
+      "ts": "2026-12-05T14:24:29"
+    },
     {
       "proyecto": "un-dato-mas-mario-castaneda-goku",
       "file": "music/YouTube_Audio_Library_Safe/Carefree - Kevin MacLeod.mp3",

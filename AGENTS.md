@@ -39,6 +39,7 @@ Cualquier inteligencia artificial (Antigravity, Claude Code, Cursor, Codex, Open
 | **Híbrido 2D+3D** | `video-studio-hybrid/` | `Agencia_Principal/agentes/agente-animador-hibrido.md` | `hybrid-3d-stickman-video` (obligatoria, capas Fondo/Objetos/Personaje) + `estilo-hibrido-2d-3d-dinamico` | `python3 scripts/nuevo_video.py --estudio hybrid --canal <slug> --slug <video> --titulo "<Título>" --formato <vertical\|horizontal>` |
 
 - **Dirección y coordinación:** `Agencia_Principal/agentes/agente-director-audiovisual.md` (ritmo, cámara y sonido en los 3 estudios) y `Agencia_Principal/agentes/agente-estratega-narrativo.md` (guion `>= 80/100` con `evaluar_guion.py`).
+- **Gateways TTS multi-cuenta y conversión vocal local (Applio):** consultar estado y voces reales con `python3 scripts/tts_gateways_cli.py estado` (Cartesia `sonic-latest`, ElevenLabs y Hume AI Octave desde `studio-shared/.env`, ignorado en Git). Tras generar la voz base, preguntar siempre si se convierte con un modelo local en `Applio/logs/` mediante `python3 scripts/applio_cli.py listar` y `python3 scripts/applio_cli.py convertir`.
 - **Música libre de copyright (YouTube-safe) y audio 3-bus:** usar `python3 scripts/curar_musica_youtube_safe.py --tema "<tema>" --tono "<tono>" --salida <proyecto>/public/score.mp3` (auto-ducking bajo voz, SFX sincronizados y masterización EBU R128 vía `render.mjs` → `renders/qa_audio.json`).
 - **Previsualización obligatoria antes del render master:** inspeccionar `node <proyecto>/render.mjs --stills` y `node <proyecto>/render.mjs --thumbnail` antes de ejecutar `node <proyecto>/render.mjs`.
 
@@ -46,7 +47,7 @@ Cualquier inteligencia artificial (Antigravity, Claude Code, Cursor, Codex, Open
 
 ## 4. Privacidad, Open-Core y Validación
 
-- **Nunca subas a Git** carpetas de marcas reales (`Agencia_Principal/contexts/brands/<marca>/`), proyectos renderizados (`video-studio-*/projects/*/`), packs privados (`*/privado/`, `studio-shared/estilos-privados/`), skills privados (`skills/privado-*/`) ni rutas personales `/home/<usuario>/`.
+- **Nunca subas a Git** archivos `.env` (`video-studio-2d/backend/.env`, `studio-shared/.env`), modelos/audios locales de `Applio/`, carpetas de marcas reales (`Agencia_Principal/contexts/brands/<marca>/`), proyectos renderizados (`video-studio-*/projects/*/`), packs privados (`*/privado/`, `studio-shared/estilos-privados/`), skills privados (`skills/privado-*/`) ni rutas personales `/home/<usuario>/`.
 - Antes de cualquier commit, ejecuta:
   ```bash
   python3 Agencia_Principal/scripts/catalogo_skills.py --generar
