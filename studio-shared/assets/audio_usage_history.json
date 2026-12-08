@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T14:24:29",
+  "updated_at": "2026-12-08T09:46:54",
   "usos_por_pista": {
     "music/Mix - Música De Fondo Para Videos y Presentaciones/12 - Música De Fondo Inspiradora y Dramática Para Videos.mp3": 3,
     "music/Mix - Música De Fondo Para Videos y Presentaciones/05 - Música de Fondo Energética y Positiva para Videos.mp3": 3,
@@ -33,9 +33,15 @@
     "music/YouTube_Audio_Library_Safe/Amazing Plan - Kevin MacLeod.mp3": 1,
     "music/YouTube_Audio_Library_Safe/Life of Riley - Kevin MacLeod.mp3": 1,
     "music/YouTube_Audio_Library_Safe/Carefree - Kevin MacLeod.mp3": 1,
-    "music/YouTube_Audio_Library_Safe/Investigations - Kevin MacLeod.mp3": 1
+    "music/YouTube_Audio_Library_Safe/Investigations - Kevin MacLeod.mp3": 1,
+    "music/YouTube_Audio_Library_Safe/Dance of the Sugar Plum Fairy - Kevin MacLeod.mp3": 1
   },
   "recientes": [
+    {
+      "proyecto": "como-funcionan-cosechas-hidroponicas",
+      "file": "music/YouTube_Audio_Library_Safe/Dance of the Sugar Plum Fairy - Kevin MacLeod.mp3",
+      "ts": "2026-12-08T09:46:54"
+    },
     {
       "proyecto": "iceberg-hibridos-animales",
       "file": "music/YouTube_Audio_Library_Safe/Investigations - Kevin MacLeod.mp3",

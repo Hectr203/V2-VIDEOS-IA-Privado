@@ -994,6 +994,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 STUDIO = HERE.parents[3] if len(HERE.parents) > 3 else HERE.parent
+REPO_ROOT = STUDIO.parent
 STORYBOARD = HERE / "storyboard.json"
 ASSETS = HERE / "assets"
 PUBLIC = HERE / "public"
@@ -1748,7 +1749,7 @@ def synthesize_applio(
         str(base_audio),
     ], check=True)
     out_converted.unlink(missing_ok=True)
-    dur = probe_duration(base_audio) or float(base_nar.get("duration") or 0.0)
+    dur = get_duration(base_audio) or float(base_nar.get("duration") or 0.0)
     return {
         **base_nar,
         "duration": round(dur, 3),
@@ -1777,11 +1778,11 @@ def synthesize_cartesia(scene_id: str, text: str, voice_cfg: dict) -> dict | Non
         )
         out_mp3 = PUBLIC / f"{scene_id}.mp3"
         out_mp3.write_bytes(res["audio_bytes"])
-        dur = probe_duration(out_mp3) or max(2.5, len(text.split()) / 2.6)
+        dur = get_duration(out_mp3) or max(2.5, len(text.split()) / 2.6)
         return {
             "audio": out_mp3.name,
             "duration": round(dur, 3),
-            "words": estimate_word_timings(text, dur),
+            "words": proportional_words(text, dur),
             "provider": f"cartesia:{res['account']}",
         }
     except Exception as exc:
@@ -1809,11 +1810,11 @@ def synthesize_hume(scene_id: str, text: str, voice_cfg: dict) -> dict | None:
         )
         out_mp3 = PUBLIC / f"{scene_id}.mp3"
         out_mp3.write_bytes(res["audio_bytes"])
-        dur = probe_duration(out_mp3) or max(2.5, len(text.split()) / 2.6)
+        dur = get_duration(out_mp3) or max(2.5, len(text.split()) / 2.6)
         return {
             "audio": out_mp3.name,
             "duration": round(dur, 3),
-            "words": estimate_word_timings(text, dur),
+            "words": proportional_words(text, dur),
             "provider": f"hume:{res['account']}",
         }
     except Exception as exc:
